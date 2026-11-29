@@ -37,7 +37,7 @@ Windows builds need the WebView2 runtime, which ships with Windows 10/11 and is 
 
 ### Updates on Linux
 
-Tauri's in-place updater only supports Windows (NSIS) in this build. Linux packages are updated through `apt`/`dnf`; the release workflow publishes both formats for every tag.
+Tauri's in-place updater only supports Windows (NSIS) in this build. Linux builds check the public GitHub release feed and link you to the newest packages; installation still goes through `apt`/`dnf`. The release workflow publishes both formats for every tag.
 
 ## Build from source
 

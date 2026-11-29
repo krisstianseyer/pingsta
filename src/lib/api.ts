@@ -95,8 +95,9 @@ export async function openReleases(): Promise<void> {
   await openUrl(RELEASES_URL);
 }
 
-export async function checkForUpdate(): Promise<UpdateInfo | null> {
+export async function checkForUpdate(os = "unknown"): Promise<UpdateInfo | null> {
   if (!isTauri) return null;
+  if (os === "linux") return checkLinuxRelease();
   const update = await check();
   if (!update) return null;
   pendingUpdate = update;
@@ -105,6 +106,39 @@ export async function checkForUpdate(): Promise<UpdateInfo | null> {
     notes: update.body ?? null,
     date: update.date ?? null,
   };
+}
+
+function compareVersions(a: string, b: string): number {
+  const left = a.split(".").map((part) => Number(part.replace(/\D.*$/, "")) || 0);
+  const right = b.split(".").map((part) => Number(part.replace(/\D.*$/, "")) || 0);
+  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
+    const diff = (left[index] ?? 0) - (right[index] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+async function checkLinuxRelease(): Promise<UpdateInfo | null> {
+  try {
+    const response = await fetch(`https://api.github.com/repos/krisstianseyer/pingsta/releases/latest`, {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    if (!response.ok) return null;
+    const body = (await response.json()) as {
+      tag_name?: string;
+      body?: string | null;
+      published_at?: string | null;
+    };
+    const version = (body.tag_name ?? "").replace(/^v/, "");
+    if (!version || compareVersions(version, __APP_VERSION__) <= 0) return null;
+    return {
+      version,
+      notes: body.body ?? null,
+      date: body.published_at ?? null,
+    };
+  } catch {
+    return null;
+  }
 }
 
 let pendingUpdate: Update | null = null;

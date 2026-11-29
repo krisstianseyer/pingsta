@@ -79,6 +79,7 @@ const overall = computed<"ok" | "slow" | "down" | "pending" | "paused">(() => {
   if (!s) return "pending";
   if (s.down > 0) return "down";
   if (s.slow > 0) return "slow";
+  if (enabledCount.value === 0) return "pending";
   if (statuses.value.some((target) => target.enabled && target.state === "pending")) return "pending";
   return "ok";
 });
@@ -94,6 +95,20 @@ const hero = computed(() => {
   const s = summary.value;
   if (!s) {
     return { label: "Starting monitor…", detail: "Preparing the first sweep.", tone: "muted" as const };
+  }
+  if (s.total === 0) {
+    return {
+      label: "No targets yet",
+      detail: "Add a hostname or IP address to start measuring.",
+      tone: "muted" as const,
+    };
+  }
+  if (s.disabled === s.total) {
+    return {
+      label: "All targets are disabled",
+      detail: "Enable a target, or add a new one, to resume monitoring.",
+      tone: "muted" as const,
+    };
   }
   if (s.down > 0) {
     return {
@@ -292,7 +307,7 @@ async function checkUpdates(manual = false): Promise<void> {
   updateBusy.value = "checking";
   updateError.value = null;
   try {
-    const found = await checkForUpdate();
+    const found = await checkForUpdate(app.value.os);
     updateInfo.value = found;
     updateDismissed.value = false;
     localStorage.setItem("pingsta:last-update-check", String(Date.now()));

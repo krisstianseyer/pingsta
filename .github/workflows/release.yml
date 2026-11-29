@@ -118,9 +118,9 @@ jobs:
           VERSION="${TAG#v}"
           mkdir -p out
 
-          SETUP=$(find artifacts/windows -maxdepth 1 -name '*-setup.exe' | head -n 1)
-          SIG=$(find artifacts/windows -maxdepth 1 -name '*-setup.exe.sig' | head -n 1)
-          PORTABLE=$(find artifacts/windows -maxdepth 1 -iname 'pingsta.exe' | head -n 1)
+          SETUP=$(find artifacts/windows -type f -name '*-setup.exe' | head -n 1)
+          SIG=$(find artifacts/windows -type f -name '*-setup.exe.sig' | head -n 1)
+          PORTABLE=$(find artifacts/windows -type f -iname 'pingsta.exe' | head -n 1)
           if [ -z "$SETUP" ] || [ -z "$SIG" ] || [ -z "$PORTABLE" ]; then
             echo "Missing Windows build output" >&2
             find artifacts -type f >&2
@@ -133,8 +133,13 @@ jobs:
           (cd out && 7z a -t7z "Pingsta_${VERSION}_windows_x64_portable.7z" Pingsta.exe >/dev/null)
           rm out/Pingsta.exe
 
-          cp artifacts/linux/deb/*.deb out/
-          cp artifacts/linux/rpm/*.rpm out/
+          find artifacts/linux -type f -name '*.deb' -exec cp {} out/ \;
+          find artifacts/linux -type f -name '*.rpm' -exec cp {} out/ \;
+          if ! ls out/*.deb >/dev/null 2>&1 || ! ls out/*.rpm >/dev/null 2>&1; then
+            echo "Missing Linux build output" >&2
+            find artifacts -type f >&2
+            exit 1
+          fi
 
           export VERSION TAG REPOSITORY
           python3 - <<'PY'
