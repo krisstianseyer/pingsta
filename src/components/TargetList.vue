@@ -11,6 +11,7 @@ const props = defineProps<{
   emptyKind: "none" | "filter";
   showTotals?: boolean;
   historyHours?: number;
+  greenMs?: number;
 }>();
 
 const emit = defineEmits<{
@@ -73,6 +74,7 @@ function onDragEnd(): void {
           :focused="status.id === focusedId"
           :show-totals="showTotals"
           :history-hours="historyHours"
+          :green-ms="greenMs"
           @edit="emit('edit', status.id)"
         />
       </div>

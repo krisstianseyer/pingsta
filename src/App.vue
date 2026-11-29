@@ -682,6 +682,7 @@ onUnmounted(() => {
               :empty-kind="statuses.length ? 'filter' : 'none'"
               :show-totals="settings.showPingTotals"
               :history-hours="settings.historyHours"
+              :green-ms="settings.greenMs"
               @edit="openEdit"
               @add="openNew"
               @reorder="onReorder"

@@ -12,8 +12,9 @@ const props = withDefaults(
     focused?: boolean;
     showTotals?: boolean;
     historyHours?: number;
+    greenMs?: number;
   }>(),
-  { dragging: false, focused: false, showTotals: false, historyHours: 24 },
+  { dragging: false, focused: false, showTotals: false, historyHours: 24, greenMs: 100 },
 );
 
 const emit = defineEmits<{
@@ -71,11 +72,18 @@ const windowLabel = computed(() => {
   if (hours >= 48 && hours % 24 === 0) return `${hours / 24}d`;
   return `${hours}h`;
 });
-const totalsTitle = computed(() => {
-  const s = props.status;
-  const t = totals.value;
-  return `${windowLabel.value} totals for ${s.label}: ${t.sent} pings sent, ${t.ok} successful responses, ${t.failed} failed responses, ${t.slow} slow responses (successful replies slower than the green threshold).`;
-});
+const sentTitle = computed(
+  () => `Pings sent in the last ${windowLabel.value}: every probe recorded for ${props.status.label}.`,
+);
+const okTitle = computed(
+  () => `Successful responses in the last ${windowLabel.value}: replies received from ${props.status.label}.`,
+);
+const failedTitle = computed(
+  () => `Failed responses in the last ${windowLabel.value}: timeouts, DNS failures, and unreachable replies.`,
+);
+const slowTitle = computed(
+  () => `Slow responses in the last ${windowLabel.value}: successful replies slower than ${props.greenMs} ms, including very slow replies.`,
+);
 
 function count(value: number): string {
   return value.toLocaleString();
@@ -192,24 +200,26 @@ function onDragStart(event: DragEvent): void {
       <div
         v-if="showTotals"
         class="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9px] leading-4 text-faint"
-        :title="totalsTitle"
       >
-        <span class="shrink-0 rounded-[3px] border border-line bg-fill-soft px-1 text-[8px] font-medium text-muted">
+        <span
+          class="shrink-0 rounded-[3px] border border-line bg-fill-soft px-1 text-[8px] font-medium text-muted"
+          :title="`Rolling history window: last ${windowLabel}`"
+        >
           {{ windowLabel }}
         </span>
-        <span class="tabular-nums">
+        <span class="tabular-nums" :title="sentTitle">
           <span class="font-medium text-ink">{{ count(totals.sent) }}</span> sent
         </span>
         <span class="text-faint-line">·</span>
-        <span class="tabular-nums">
+        <span class="tabular-nums" :title="okTitle">
           <span class="font-medium text-positive">{{ count(totals.ok) }}</span> ok
         </span>
         <span class="text-faint-line">·</span>
-        <span class="tabular-nums">
+        <span class="tabular-nums" :title="failedTitle">
           <span class="font-medium" :class="totals.failed ? 'text-danger' : ''">{{ count(totals.failed) }}</span> failed
         </span>
         <span class="text-faint-line">·</span>
-        <span class="tabular-nums">
+        <span class="tabular-nums" :title="slowTitle">
           <span class="font-medium" :class="totals.slow ? 'text-warn' : ''">{{ count(totals.slow) }}</span> slow
         </span>
       </div>
