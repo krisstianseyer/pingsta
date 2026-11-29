@@ -121,7 +121,7 @@ function remove(): void {
     <button
       type="button"
       aria-label="Close editor"
-      class="absolute inset-0 bg-[#eef5f0]/55 backdrop-blur-[1px]"
+      class="absolute inset-0 bg-[#eef1fb]/55 backdrop-blur-[1px]"
       @click="emit('close')"
     />
 
@@ -231,7 +231,7 @@ function remove(): void {
           </div>
         </div>
 
-        <div class="flex items-center justify-between rounded-xl border border-line bg-[#fbfdfb] px-3 py-2.5">
+        <div class="flex items-center justify-between rounded-xl border border-line bg-[#fafcff] px-3 py-2.5">
           <div>
             <p class="text-[11.5px] font-medium text-ink">Enabled</p>
             <p class="mt-0.5 text-[9.5px] text-faint">Include this target in each sweep.</p>

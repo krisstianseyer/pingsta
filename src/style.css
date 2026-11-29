@@ -4,18 +4,18 @@
   --font-sans: Verdana, Geneva, "Segoe UI", Tahoma, sans-serif;
   --font-mono: Verdana, Geneva, "Segoe UI", Tahoma, sans-serif;
 
-  --color-shell: #f4f8f5;
+  --color-shell: #f5f7fb;
   --color-panel: #ffffff;
-  --color-ink: #16211c;
-  --color-muted: #5d6b63;
-  --color-faint: #7d8c83;
-  --color-line: #dfe8e2;
-  --color-fill: #eaf1ec;
-  --color-primary: #0f7a4a;
-  --color-brand: #0f7a4a;
-  --color-brand-strong: #0a5c39;
-  --color-brand-soft: #e8f6ee;
-  --color-brand-line: #b9e2cd;
+  --color-ink: #161b26;
+  --color-muted: #5b6472;
+  --color-faint: #7a8395;
+  --color-line: #e1e6f0;
+  --color-fill: #eaeef7;
+  --color-primary: #4f46e5;
+  --color-brand: #4f46e5;
+  --color-brand-strong: #4338ca;
+  --color-brand-soft: #eef0ff;
+  --color-brand-line: #c9c6fb;
   --color-positive: #17a35e;
   --color-warn: #c98a12;
   --color-warn-soft: #fdf6e6;
@@ -53,7 +53,7 @@
   }
 
   ::selection {
-    background: #cdeedd;
+    background: #d3dcfb;
   }
 
   button {
@@ -80,13 +80,13 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #cfe3d7;
+    background: #d3daec;
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #b3d5c1;
+    background: #b7c1de;
     background-clip: padding-box;
     border: 2px solid transparent;
   }
@@ -109,14 +109,14 @@
     transition: border-color 120ms ease;
   }
   .field:hover {
-    border-color: #cfdcd4;
+    border-color: #ccd4e6;
   }
   .field:focus {
     outline: none;
     border-color: var(--color-brand-line);
   }
   .field::placeholder {
-    color: #9aa8a0;
+    color: #98a1b4;
   }
 }
 

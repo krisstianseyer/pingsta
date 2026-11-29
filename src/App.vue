@@ -169,8 +169,8 @@ const storageLabel = computed(() => `Local · ${settings.value.historyHours} h h
 const heroTone = computed(() => {
   if (hero.value.tone === "danger") return "border-danger-line bg-[#fdf4f3]";
   if (hero.value.tone === "warn") return "border-warn-line bg-[#fdf9ef]";
-  if (hero.value.tone === "ok") return "border-brand-line bg-[#f3faf6]";
-  return "border-line bg-[#f8fbf9]";
+  if (hero.value.tone === "ok") return "border-brand-line bg-[#f2f4fd]";
+  return "border-line bg-[#f6f8fd]";
 });
 
 const heroAccent = computed(() => {
@@ -421,7 +421,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex h-full flex-col overflow-hidden rounded-[12px] border border-[#dbe7df] bg-shell">
+  <div class="flex h-full flex-col overflow-hidden rounded-[12px] border border-[#dde3ef] bg-shell">
     <TitleBar :minimize-to-tray="settings.minimizeToTray" :paused="paused" />
 
     <main class="relative mx-1.5 mb-1.5 flex min-h-0 flex-1 flex-col rounded-[20px] border border-line bg-panel px-4 pb-2.5 pt-3">
@@ -436,7 +436,7 @@ onUnmounted(() => {
               <span class="truncate text-muted">
                 {{ paused ? "Paused" : overall === "down" ? "Attention needed" : overall === "slow" ? "Degraded" : overall === "pending" ? "Starting…" : "Monitoring" }}
               </span>
-              <span class="text-[#c9d4cd]">·</span>
+              <span class="text-[#c4cbdc]">·</span>
               <span class="truncate text-faint">{{ enabledCount }} targets · {{ lastChecked }}</span>
             </div>
 
@@ -488,7 +488,7 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <div class="mt-2.5 grid grid-cols-3 divide-x divide-[#dce9e1] border-t border-[#dce9e1] pt-2">
+            <div class="mt-2.5 grid grid-cols-3 divide-x divide-[#dfe6f2] border-t border-[#dfe6f2] pt-2">
               <div class="pr-2">
                 <p class="text-[8.5px] uppercase tracking-[0.08em] text-faint">Average</p>
                 <p class="mt-0.5 text-[13px] font-medium tabular-nums" :class="heroAccent">{{ formatMs(summary?.avgMs ?? null) }}</p>
@@ -532,17 +532,17 @@ onUnmounted(() => {
           </div>
 
           <div class="mt-2.5 flex shrink-0 items-center justify-between gap-2">
-            <div class="flex items-center gap-0.5 rounded-lg bg-[#f6faf7] p-0.5">
+            <div class="flex items-center gap-0.5 rounded-lg bg-[#f4f6fc] p-0.5">
               <button
                 v-for="item in filters"
                 :key="item.id"
                 type="button"
                 class="flex h-7 items-center gap-1 rounded-[7px] px-2 text-[10px] font-medium transition-colors"
-                :class="filter === item.id ? 'bg-white text-ink shadow-[0_0_0_1px_#e3ece6]' : 'text-muted hover:text-ink'"
+                :class="filter === item.id ? 'bg-white text-ink shadow-[0_0_0_1px_#e0e5f1]' : 'text-muted hover:text-ink'"
                 @click="filter = item.id"
               >
                 {{ item.label }}
-                <span class="text-[8.5px] tabular-nums" :class="filter === item.id ? 'text-faint' : 'text-[#a3b0a8]'">
+                <span class="text-[8.5px] tabular-nums" :class="filter === item.id ? 'text-faint' : 'text-[#9aa3b6]'">
                   {{ filterCounts[item.id] }}
                 </span>
               </button>

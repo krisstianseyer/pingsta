@@ -103,7 +103,7 @@ const progressLabel = computed(() => {
           <h2 class="text-[11.5px] font-semibold text-ink">Monitoring</h2>
           <p class="mt-0.5 text-[9.5px] leading-4 text-faint">Applied to every target unless it overrides the value.</p>
         </div>
-        <div class="divide-y divide-[#f0f5f1] px-3 pb-1">
+        <div class="divide-y divide-[#eff2f9] px-3 pb-1">
           <div class="flex items-center justify-between gap-3 py-2">
             <div>
               <p class="text-[11px] font-medium text-ink">Global interval</p>
@@ -188,7 +188,7 @@ const progressLabel = computed(() => {
             The second dot turns yellow when the latest reply is significantly longer than the rolling median.
           </p>
         </div>
-        <div class="divide-y divide-[#f0f5f1] px-3 pb-1">
+        <div class="divide-y divide-[#eff2f9] px-3 pb-1">
           <div class="flex items-center justify-between gap-3 py-2">
             <div>
               <p class="text-[11px] font-medium text-ink">Window</p>
@@ -273,7 +273,7 @@ const progressLabel = computed(() => {
             @update:model-value="patch({ notifications: $event })"
           />
         </div>
-        <div class="divide-y divide-[#f0f5f1] border-t border-line px-3 pb-1" :class="settings.notifications ? '' : 'opacity-50'">
+        <div class="divide-y divide-[#eff2f9] border-t border-line px-3 pb-1" :class="settings.notifications ? '' : 'opacity-50'">
           <div class="flex items-center justify-between py-1.5">
             <p class="text-[10.5px] text-ink">Target goes down or times out</p>
             <ToggleSwitch
@@ -335,7 +335,7 @@ const progressLabel = computed(() => {
             {{ app.os === "linux" ? "Uses XDG autostart on Linux." : "Starts with your Windows user session." }}
           </p>
         </div>
-        <div class="divide-y divide-[#f0f5f1] px-3 pb-1">
+        <div class="divide-y divide-[#eff2f9] px-3 pb-1">
           <div class="flex items-center justify-between gap-3 py-2">
             <div>
               <p class="text-[11px] font-medium text-ink">Start at login</p>
@@ -375,7 +375,7 @@ const progressLabel = computed(() => {
           <h2 class="text-[11.5px] font-semibold text-ink">Updates</h2>
           <p class="mt-0.5 text-[9.5px] leading-4 text-faint">Signed builds from GitHub Releases.</p>
         </div>
-        <div class="divide-y divide-[#f0f5f1] px-3 pb-2">
+        <div class="divide-y divide-[#eff2f9] px-3 pb-2">
           <div class="flex items-center justify-between gap-3 py-2">
             <div>
               <p class="text-[11px] font-medium text-ink">Automatically check</p>
@@ -472,7 +472,7 @@ const progressLabel = computed(() => {
           <h2 class="text-[11.5px] font-semibold text-ink">History & data</h2>
           <p class="mt-0.5 text-[9.5px] leading-4 text-faint">Samples live in a local SQLite file. Nothing is uploaded.</p>
         </div>
-        <div class="divide-y divide-[#f0f5f1] px-3 pb-1">
+        <div class="divide-y divide-[#eff2f9] px-3 pb-1">
           <div class="flex items-center justify-between gap-3 py-2">
             <div>
               <p class="text-[11px] font-medium text-ink">Keep history for</p>

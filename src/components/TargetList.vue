@@ -52,7 +52,7 @@ function onDragEnd(): void {
 
 <template>
   <div class="min-h-0 flex-1 overflow-y-auto pr-0.5">
-    <div v-if="targets.length" class="divide-y divide-[#edf3ef]">
+    <div v-if="targets.length" class="divide-y divide-[#eef1f8]">
       <div
         v-for="status in targets"
         :key="status.id"
@@ -73,7 +73,7 @@ function onDragEnd(): void {
     </div>
 
     <div v-else class="flex h-full flex-col items-center justify-center px-6 pb-6 text-center">
-      <span class="grid h-11 w-11 place-items-center rounded-2xl border border-line bg-[#fbfdfb] text-[#9db0a4]">
+      <span class="grid h-11 w-11 place-items-center rounded-2xl border border-line bg-[#fafcff] text-[#9aa5bb]">
         <Icon name="wifi" :size="19" />
       </span>
       <p class="mt-3 text-[12px] font-medium text-ink">
