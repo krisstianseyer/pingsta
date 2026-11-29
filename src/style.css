@@ -33,6 +33,8 @@
   --color-brand-line: #c9c6fb;
   --color-on-brand: #ffffff;
   --color-positive: #17a35e;
+  --color-positive-soft: #e9f7ef;
+  --color-positive-line: #b7e3c9;
   --color-warn: #c98a12;
   --color-warn-soft: #fdf6e6;
   --color-warn-line: #ecd9a6;
@@ -76,6 +78,8 @@
   --color-brand-line: #4d4880;
   --color-on-brand: #17181d;
   --color-positive: #3ecf8e;
+  --color-positive-soft: #21352b;
+  --color-positive-line: #345b45;
   --color-warn: #e3b34f;
   --color-warn-soft: #3a3223;
   --color-warn-line: #5d4d2c;

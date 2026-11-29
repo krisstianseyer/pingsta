@@ -13,6 +13,9 @@ A quiet, tray-first latency monitor for Windows and Linux.
 - Signed Windows self-updates with configurable automatic checks.
 - Evenly distributed checks: when entries share the global interval, each one gets its own slot (e.g. 30 s across 6 entries checks one every 5 s).
 - Light, dark (soft gray), and system themes, plus Compact / Normal / Large UI sizing.
+- A 50% wider default window so hostnames, timings, and sparklines have room to breathe.
+- The network-health headline turns green when every enabled target is in the green.
+- Hover tooltips explain every setting in the Settings panel.
 
 ### Packages
 

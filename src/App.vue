@@ -251,14 +251,14 @@ const storageLabel = computed(() => `Local · ${settings.value.historyHours} h h
 const heroTone = computed(() => {
   if (hero.value.tone === "danger") return "border-danger-line bg-danger-soft";
   if (hero.value.tone === "warn") return "border-warn-line bg-warn-soft";
-  if (hero.value.tone === "ok") return "border-brand-line bg-brand-soft";
+  if (hero.value.tone === "ok") return "border-positive-line bg-positive-soft";
   return "border-line bg-fill-soft";
 });
 
 const heroAccent = computed(() => {
   if (hero.value.tone === "danger") return "text-danger";
   if (hero.value.tone === "warn") return "text-warn";
-  if (hero.value.tone === "ok") return "text-brand";
+  if (hero.value.tone === "ok") return "text-positive";
   return "text-muted";
 });
 

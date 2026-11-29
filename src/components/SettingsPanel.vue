@@ -127,7 +127,7 @@ const staggerHint = computed(() => {
           <p class="mt-0.5 text-[9.5px] leading-4 text-faint">Dark mode uses a soft gray, never pure black.</p>
         </div>
         <div class="divide-y divide-line-soft px-3 pb-2">
-          <div class="flex items-center justify-between gap-2 py-2">
+          <div class="flex items-center justify-between gap-2 py-2" title="Follow the Windows theme, or force Light or Dark mode.">
             <div>
               <p class="text-[11px] font-medium text-ink">Theme</p>
               <p class="text-[9px] text-faint">System follows Windows</p>
@@ -149,7 +149,7 @@ const staggerHint = computed(() => {
               </button>
             </div>
           </div>
-          <div class="flex items-center justify-between gap-2 py-2">
+          <div class="flex items-center justify-between gap-2 py-2" title="Scale the whole interface: Compact 100%, Normal 125%, Large 150%.">
             <div>
               <p class="text-[11px] font-medium text-ink">UI size</p>
               <p class="text-[9px] text-faint">Scales text and spacing</p>
@@ -180,7 +180,7 @@ const staggerHint = computed(() => {
           <p class="mt-0.5 text-[9.5px] leading-4 text-faint">Applied to every target unless it overrides the value.</p>
         </div>
         <div class="divide-y divide-line-soft px-3 pb-1">
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="Seconds between checks for entries that use the global interval (5–3600).">
             <div>
               <p class="text-[11px] font-medium text-ink">Global interval</p>
               <p class="text-[9px] text-faint">Default time between sweeps</p>
@@ -198,7 +198,7 @@ const staggerHint = computed(() => {
             </label>
           </div>
 
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="Spread checks across the interval instead of pinging every entry at the same moment.">
             <div class="min-w-0">
               <p class="text-[11px] font-medium text-ink">Distribute checks evenly</p>
               <p class="text-[9px] text-faint">
@@ -211,7 +211,7 @@ const staggerHint = computed(() => {
             />
           </div>
 
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="Replies faster than this value turn the status dot green (10–5000 ms).">
             <div>
               <p class="text-[11px] font-medium text-ink">Green under</p>
               <p class="text-[9px] text-faint">Normal response</p>
@@ -230,7 +230,7 @@ const staggerHint = computed(() => {
             </label>
           </div>
 
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="Replies between the green and yellow thresholds turn amber; slower replies turn red (20–10000 ms).">
             <div>
               <p class="text-[11px] font-medium text-ink">Yellow under</p>
               <p class="text-[9px] text-faint">Slower than normal</p>
@@ -249,7 +249,7 @@ const staggerHint = computed(() => {
             </label>
           </div>
 
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="How long to wait for a reply before the target is marked down (500–15000 ms).">
             <div>
               <p class="text-[11px] font-medium text-ink">Timeout</p>
               <p class="text-[9px] text-faint">No reply is red</p>
@@ -278,7 +278,7 @@ const staggerHint = computed(() => {
           </p>
         </div>
         <div class="divide-y divide-line-soft px-3 pb-1">
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="Number of recent successful samples used for the rolling median (10–250).">
             <div>
               <p class="text-[11px] font-medium text-ink">Window</p>
               <p class="text-[9px] text-faint">Successful samples kept</p>
@@ -295,7 +295,7 @@ const staggerHint = computed(() => {
               <span class="w-9 text-[9.5px] text-faint">samp</span>
             </label>
           </div>
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="Samples collected before the median comparison starts (3–50).">
             <div>
               <p class="text-[11px] font-medium text-ink">Warm-up</p>
               <p class="text-[9px] text-faint">Samples before the dot activates</p>
@@ -312,7 +312,7 @@ const staggerHint = computed(() => {
               <span class="w-8 text-[9.5px] text-faint">min</span>
             </label>
           </div>
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="Latest reply divided by the median; above this ratio the second dot flags a spike (1.2–10).">
             <div>
               <p class="text-[11px] font-medium text-ink">Spike multiplier</p>
               <p class="text-[9px] text-faint">Latest ÷ median</p>
@@ -330,7 +330,7 @@ const staggerHint = computed(() => {
               <span class="w-8 text-[9.5px] text-faint">×</span>
             </label>
           </div>
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="Extra milliseconds over the median required before a spike counts (0–2000 ms).">
             <div>
               <p class="text-[11px] font-medium text-ink">Minimum excess</p>
               <p class="text-[9px] text-faint">Avoids noise on very fast targets</p>
@@ -352,7 +352,7 @@ const staggerHint = computed(() => {
       </section>
 
       <section class="rounded-xl border border-line">
-        <div class="flex items-center justify-between px-3 py-2.5">
+        <div class="flex items-center justify-between px-3 py-2.5" title="Show a desktop notification when a target changes state.">
           <div>
             <h2 class="text-[11.5px] font-semibold text-ink">Desktop notifications</h2>
             <p class="mt-0.5 text-[9.5px] text-faint">Only on state changes. Never repeated.</p>
@@ -363,7 +363,7 @@ const staggerHint = computed(() => {
           />
         </div>
         <div class="divide-y divide-line-soft border-t border-line px-3 pb-1" :class="settings.notifications ? '' : 'opacity-50'">
-          <div class="flex items-center justify-between py-1.5">
+          <div class="flex items-center justify-between py-1.5" title="Notify when a target times out or stops responding.">
             <p class="text-[10.5px] text-ink">Target goes down or times out</p>
             <ToggleSwitch
               :model-value="settings.notifyDown"
@@ -371,7 +371,7 @@ const staggerHint = computed(() => {
               @update:model-value="patch({ notifyDown: $event })"
             />
           </div>
-          <div class="flex items-center justify-between py-1.5">
+          <div class="flex items-center justify-between py-1.5" title="Notify when a target that was down responds again.">
             <p class="text-[10.5px] text-ink">Target recovers</p>
             <ToggleSwitch
               :model-value="settings.notifyRecovery"
@@ -379,7 +379,7 @@ const staggerHint = computed(() => {
               @update:model-value="patch({ notifyRecovery: $event })"
             />
           </div>
-          <div class="flex items-center justify-between py-1.5">
+          <div class="flex items-center justify-between py-1.5" title="Notify when the latest reply is far above the rolling median.">
             <p class="text-[10.5px] text-ink">Latency spike vs median</p>
             <ToggleSwitch
               :model-value="settings.notifySpike"
@@ -387,7 +387,7 @@ const staggerHint = computed(() => {
               @update:model-value="patch({ notifySpike: $event })"
             />
           </div>
-          <div class="flex items-center justify-between py-1.5">
+          <div class="flex items-center justify-between py-1.5" title="Notify when a target crosses above the yellow threshold.">
             <p class="text-[10.5px] text-ink">Target becomes slow</p>
             <ToggleSwitch
               :model-value="settings.notifySlow"
@@ -395,7 +395,7 @@ const staggerHint = computed(() => {
               @update:model-value="patch({ notifySlow: $event })"
             />
           </div>
-          <div class="flex items-center justify-between py-1.5">
+          <div class="flex items-center justify-between py-1.5" title="Notify when the overall health summary turns amber or red.">
             <p class="text-[10.5px] text-ink">Overall summary changes</p>
             <ToggleSwitch
               :model-value="settings.notifySummary"
@@ -403,7 +403,7 @@ const staggerHint = computed(() => {
               @update:model-value="patch({ notifySummary: $event })"
             />
           </div>
-          <div class="flex items-center justify-between py-1.5">
+          <div class="flex items-center justify-between py-1.5" title="Skip notifications while the Pingsta window has focus.">
             <div>
               <p class="text-[10.5px] text-ink">Suppress while window is focused</p>
               <p class="text-[9px] text-faint">Avoid interrupting you mid-task</p>
@@ -425,7 +425,7 @@ const staggerHint = computed(() => {
           </p>
         </div>
         <div class="divide-y divide-line-soft px-3 pb-1">
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="Launch Pingsta automatically when you sign in to this account.">
             <div>
               <p class="text-[11px] font-medium text-ink">Start at login</p>
               <p class="text-[9px] text-faint">No admin rights required</p>
@@ -435,7 +435,7 @@ const staggerHint = computed(() => {
               @update:model-value="patch({ startOnLogin: $event })"
             />
           </div>
-          <div class="flex items-center justify-between gap-3 py-2" :class="settings.startOnLogin ? '' : 'opacity-50'">
+          <div class="flex items-center justify-between gap-3 py-2" :class="settings.startOnLogin ? '' : 'opacity-50'" title="Start monitoring without opening the window; use the tray icon to show it.">
             <div>
               <p class="text-[11px] font-medium text-ink">Start hidden in tray</p>
               <p class="text-[9px] text-faint">Monitor without opening a window</p>
@@ -446,7 +446,7 @@ const staggerHint = computed(() => {
               @update:model-value="patch({ startHiddenAtLogin: $event })"
             />
           </div>
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="Minimize hides the window in the tray instead of the taskbar.">
             <div>
               <p class="text-[11px] font-medium text-ink">Minimize to tray</p>
               <p class="text-[9px] text-faint">Off minimizes to the taskbar</p>
@@ -465,7 +465,7 @@ const staggerHint = computed(() => {
           <p class="mt-0.5 text-[9.5px] leading-4 text-faint">Signed builds from GitHub Releases.</p>
         </div>
         <div class="divide-y divide-line-soft px-3 pb-2">
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="Check GitHub Releases for new signed builds in the background.">
             <div>
               <p class="text-[11px] font-medium text-ink">Automatically check</p>
               <p class="text-[9px] text-faint">In the background</p>
@@ -475,7 +475,7 @@ const staggerHint = computed(() => {
               @update:model-value="patch({ autoUpdate: $event })"
             />
           </div>
-          <div class="flex items-center justify-between gap-3 py-2" :class="settings.autoUpdate ? '' : 'opacity-50'">
+          <div class="flex items-center justify-between gap-3 py-2" :class="settings.autoUpdate ? '' : 'opacity-50'" title="Check for a newer version once per app launch.">
             <div>
               <p class="text-[11px] font-medium text-ink">Check on launch</p>
               <p class="text-[9px] text-faint">Once per session</p>
@@ -486,7 +486,7 @@ const staggerHint = computed(() => {
               @update:model-value="patch({ checkUpdatesOnLaunch: $event })"
             />
           </div>
-          <div class="flex items-center justify-between gap-3 py-2" :class="settings.autoUpdate ? '' : 'opacity-50'">
+          <div class="flex items-center justify-between gap-3 py-2" :class="settings.autoUpdate ? '' : 'opacity-50'" title="Hours between automatic update checks (1–168).">
             <div>
               <p class="text-[11px] font-medium text-ink">Check every</p>
               <p class="text-[9px] text-faint">Hours between checks</p>
@@ -562,7 +562,7 @@ const staggerHint = computed(() => {
           <p class="mt-0.5 text-[9.5px] leading-4 text-faint">Samples live in a local SQLite file. Nothing is uploaded.</p>
         </div>
         <div class="divide-y divide-line-soft px-3 pb-1">
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="How many hours of latency samples to keep before pruning (1–168).">
             <div>
               <p class="text-[11px] font-medium text-ink">Keep history for</p>
               <p class="text-[9px] text-faint">Older samples are pruned</p>
@@ -579,7 +579,7 @@ const staggerHint = computed(() => {
               <span class="w-4 text-[9.5px] text-faint">h</span>
             </label>
           </div>
-          <div class="flex items-center justify-between gap-3 py-2">
+          <div class="flex items-center justify-between gap-3 py-2" title="Delete every stored sample, resetting medians and sparklines.">
             <div>
               <p class="text-[11px] font-medium text-ink">Clear latency history</p>
               <p class="text-[9px] text-faint">Resets all medians and sparklines</p>
