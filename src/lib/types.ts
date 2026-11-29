@@ -61,6 +61,7 @@ export interface TargetStatus {
   samples: Sample[];
   message: string | null;
   sampleCount: number;
+  nextCheckAt: number | null;
 }
 
 export interface Summary {

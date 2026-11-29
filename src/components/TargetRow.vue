@@ -8,6 +8,7 @@ import type { DotState, TargetStatus } from "../lib/types";
 const props = defineProps<{
   status: TargetStatus;
   dragging?: boolean;
+  focused?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -82,6 +83,9 @@ function onDragStart(event: DragEvent): void {
     :class="[
       dragging ? 'opacity-40' : '',
       'hover:bg-fill-soft',
+      focused
+        ? 'after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-brand after:content-[\'\']'
+        : '',
     ]"
     :title="rowTitle"
     draggable="true"

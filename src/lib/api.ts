@@ -317,6 +317,7 @@ function buildMockSnapshot(state: typeof mock): Snapshot {
       samples: list.slice(-60),
       message: latest === null && last ? "Timed out" : null,
       sampleCount: successes.length,
+      nextCheckAt: last ? Math.max(Date.now(), last.t + interval * 1000) : Date.now(),
     };
   });
 

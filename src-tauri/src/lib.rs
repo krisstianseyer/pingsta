@@ -48,7 +48,65 @@ fn median(values: &[f64]) -> Option<f64> {
     }
 }
 
-pub fn status_for(state: &AppState, settings: &Settings, target: &Target) -> TargetStatus {
+fn next_check_at(
+    state: &AppState,
+    settings: &Settings,
+    targets: &[Target],
+    target: &Target,
+) -> Option<i64> {
+    if !target.enabled {
+        return None;
+    }
+    let now_ms = state.scheduler_origin.elapsed().as_secs_f64() * 1000.0;
+    let last_ms = state
+        .last_checks
+        .lock()
+        .ok()
+        .and_then(|checks| checks.get(&target.id).copied())
+        .map(|instant| {
+            instant.duration_since(state.scheduler_origin).as_secs_f64() * 1000.0
+        });
+
+    let delay_ms = if settings.distribute_checks && target.interval_secs.is_none() {
+        let globals: Vec<&Target> = targets
+            .iter()
+            .filter(|entry| entry.enabled && entry.interval_secs.is_none())
+            .collect();
+        let count = globals.len() as f64;
+        if count == 0.0 {
+            0.0
+        } else if let Some(index) = globals.iter().position(|entry| entry.id == target.id) {
+            let period_ms = settings.global_interval_secs as f64 * 1000.0;
+            let offset_ms = index as f64 * (period_ms / count);
+            let cycle = (now_ms / period_ms).floor();
+            let slot_ms = (cycle * period_ms + offset_ms).max(0.0);
+            if slot_ms > now_ms {
+                slot_ms - now_ms
+            } else if last_ms.map(|last| last < slot_ms).unwrap_or(true) {
+                0.0
+            } else {
+                (slot_ms + period_ms - now_ms).max(0.0)
+            }
+        } else {
+            0.0
+        }
+    } else {
+        let interval_ms = target.interval(settings) as f64 * 1000.0;
+        match last_ms {
+            Some(last) => (last + interval_ms - now_ms).max(0.0),
+            None => 0.0,
+        }
+    };
+
+    Some(Utc::now().timestamp_millis() + delay_ms.round() as i64)
+}
+
+pub fn status_for(
+    state: &AppState,
+    settings: &Settings,
+    targets: &[Target],
+    target: &Target,
+) -> TargetStatus {
     let samples: Vec<Sample> = state.store.samples(&target.id, 60);
     let successes = state.store.successes(&target.id, settings.median_window);
     let resolved_ip = state.store.last_resolved_ip(&target.id);
@@ -109,6 +167,7 @@ pub fn status_for(state: &AppState, settings: &Settings, target: &Target) -> Tar
         samples,
         message,
         sample_count,
+        next_check_at: next_check_at(state, settings, targets, target),
     }
 }
 
@@ -168,7 +227,7 @@ pub fn build_snapshot(app: &AppHandle) -> Result<Snapshot, String> {
     let paused = state.paused.load(Ordering::SeqCst);
     let statuses: Vec<TargetStatus> = targets
         .iter()
-        .map(|target| status_for(&state, &settings, target))
+        .map(|target| status_for(&state, &settings, &targets, target))
         .collect();
     let summary = summarize(&statuses, paused);
     Ok(Snapshot {

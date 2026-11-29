@@ -16,6 +16,7 @@ A quiet, tray-first latency monitor for Windows and Linux.
 - A 50% wider default window so hostnames, timings, and sparklines have room to breathe.
 - The network-health headline turns green when every enabled target is in the green.
 - Hover tooltips explain every setting in the Settings panel.
+- The target being checked, or next in line, carries a horizontal accent line.
 
 ### Packages
 

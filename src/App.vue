@@ -192,6 +192,17 @@ const hero = computed(() => {
 });
 
 const enabledCount = computed(() => statuses.value.filter((target) => target.enabled).length);
+const focusedId = computed<string | null>(() => {
+  if (paused.value) return null;
+  let next: TargetStatus | null = null;
+  for (const target of statuses.value) {
+    if (!target.enabled || target.nextCheckAt === null) continue;
+    if (!next || target.nextCheckAt < (next.nextCheckAt ?? Number.POSITIVE_INFINITY)) {
+      next = target;
+    }
+  }
+  return next?.id ?? null;
+});
 const healthyCount = computed(() => summary.value?.healthy ?? 0);
 const filterCounts = computed(() => ({
   all: statuses.value.length,
@@ -666,6 +677,7 @@ onUnmounted(() => {
           <div class="mt-1.5 flex min-h-0 flex-1 flex-col">
             <TargetList
               :targets="visibleTargets"
+              :focused-id="focusedId"
               :filter-active="!manualOrder"
               :empty-kind="statuses.length ? 'filter' : 'none'"
               @edit="openEdit"

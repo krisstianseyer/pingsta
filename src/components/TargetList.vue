@@ -6,6 +6,7 @@ import type { TargetStatus } from "../lib/types";
 
 const props = defineProps<{
   targets: TargetStatus[];
+  focusedId: string | null;
   filterActive: boolean;
   emptyKind: "none" | "filter";
 }>();
@@ -67,6 +68,7 @@ function onDragEnd(): void {
         <TargetRow
           :status="status"
           :dragging="draggingId === status.id"
+          :focused="status.id === focusedId"
           @edit="emit('edit', status.id)"
         />
       </div>

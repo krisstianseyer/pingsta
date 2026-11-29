@@ -122,7 +122,7 @@ async fn tick(app: &AppHandle) {
 }
 
 async fn check_target(app: AppHandle, target: Target) {
-    let _guard = FlightGuard {
+    let guard = FlightGuard {
         app: app.clone(),
         id: target.id.clone(),
     };
@@ -163,6 +163,8 @@ async fn check_target(app: AppHandle, target: Target) {
         let cutoff = checked_at - settings.history_hours as i64 * 3_600_000;
         state.store.trim(cutoff);
     }
+
+    drop(guard);
 
     let snapshot = match build_snapshot(&app) {
         Ok(snapshot) => snapshot,

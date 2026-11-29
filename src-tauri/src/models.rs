@@ -227,6 +227,7 @@ pub struct TargetStatus {
     pub samples: Vec<Sample>,
     pub message: Option<String>,
     pub sample_count: u32,
+    pub next_check_at: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
