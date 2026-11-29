@@ -1,0 +1,23 @@
+## Pingsta
+
+A quiet, tray-first latency monitor for Windows and Linux.
+
+### Highlights
+
+- ICMP monitoring for up to 100 hosts, IPs, and DNS servers, each with its own interval and timeout.
+- Green / amber / red reply dot plus a second dot that compares the latest reply with a rolling 250-sample median.
+- Per-row 24-hour sparkline, stored locally in SQLite.
+- Desktop notifications for down, recovery, slow, spike, and summary changes — state changes only.
+- Tray icon tinted by overall health, with Show / Check now / Pause / Quit.
+- Starts at login, hidden in the tray, with no admin rights required.
+- Signed Windows self-updates with configurable automatic checks.
+
+### Packages
+
+- Windows: NSIS installer (per-user) and portable `.7z`.
+- Debian / Ubuntu: `.deb`.
+- Fedora / RHEL: `.rpm`.
+
+Linux packages update through the system package manager. Windows builds self-update through the signed Tauri updater.
+
+See the README for configuration, data locations, and build instructions.

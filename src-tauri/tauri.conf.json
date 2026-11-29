@@ -1,0 +1,62 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Pingsta",
+  "version": "1.0.0",
+  "identifier": "com.krisstian.pingsta",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1437",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Pingsta",
+        "width": 468,
+        "height": 780,
+        "minWidth": 430,
+        "minHeight": 600,
+        "center": true,
+        "resizable": true,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "visible": false,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "category": "Utility",
+    "shortDescription": "Multi-target latency monitor for your tray.",
+    "longDescription": "Pingsta pings the hosts and IPs you care about, shows a green, amber, or red status per target, compares each reply with a rolling median, and notifies you when something changes. It runs quietly in the system tray and keeps a local 24-hour latency history.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNEM0Y3MTMxQjgxRDU4NjUKUldSbFdCMjRNWEUvUFluYU9wdHhMYnVadzJyZkdERFRjWHFxaExGc29MVTBBSFBwaTVZVEk0UTkK",
+      "endpoints": [
+        "https://github.com/krisstianseyer/pingsta/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

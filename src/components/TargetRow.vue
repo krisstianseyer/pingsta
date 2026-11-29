@@ -1,0 +1,161 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import StatusDot from "./StatusDot.vue";
+import Sparkline from "./Sparkline.vue";
+import { formatMs, relativeTime } from "../lib/api";
+import type { DotState, TargetStatus } from "../lib/types";
+
+const props = defineProps<{
+  status: TargetStatus;
+  dragging?: boolean;
+}>();
+
+const emit = defineEmits<{
+  (event: "edit"): void;
+  (event: "dragstart", dragEvent: DragEvent): void;
+  (event: "dragend"): void;
+}>();
+
+const latencyColor = computed(() => {
+  if (props.status.state === "down") return "text-danger";
+  if (props.status.state === "slow") return "text-warn";
+  if (props.status.state === "pending") return "text-faint";
+  return "text-ink";
+});
+
+const medianTitle = computed(() => {
+  const status = props.status;
+  switch (status.deviation) {
+    case "timeout":
+      return "Median check · last response timed out";
+    case "warming":
+      return `Median check · warming up (${status.sampleCount} samples)`;
+    case "spike":
+      return `Median check · spike: ${formatMs(status.latestMs)} vs ${formatMs(status.medianMs)} median`;
+    default:
+      return `Median check · within baseline (median ${formatMs(status.medianMs)})`;
+  }
+});
+
+const deviationState = computed<DotState>(() => {
+  if (props.status.deviation === "spike") return "slow";
+  if (props.status.deviation === "timeout") return "down";
+  if (props.status.deviation === "warming") return "pending";
+  return "ok";
+});
+
+const stateBadge = computed(() => {
+  if (!props.status.enabled) return "off";
+  if (props.status.state === "down") return props.status.latestMs === null ? "timeout" : "very slow";
+  if (props.status.state === "slow") return "slow";
+  return "";
+});
+
+const badgeClass = computed(() => {
+  if (!props.status.enabled) return "border-line bg-fill text-muted";
+  if (props.status.state === "down") return "border-danger-line bg-danger-soft text-danger";
+  return "border-warn-line bg-warn-soft text-warn";
+});
+
+const rowTitle = computed(() => {
+  const s = props.status;
+  const parts = [`${s.label} (${s.host})`];
+  if (!s.enabled) parts.push("Disabled");
+  if (s.resolvedIp && s.resolvedIp !== s.host) parts.push(`Resolved ${s.resolvedIp}`);
+  if (s.checkedAt) parts.push(`Checked ${relativeTime(s.checkedAt)}`);
+  parts.push(`Every ${s.intervalSecs}s`);
+  if (s.message) parts.push(s.message);
+  parts.push("Click to edit · drag to reorder");
+  return parts.join(" · ");
+});
+
+function onDragStart(event: DragEvent): void {
+  event.dataTransfer?.setData("text/plain", props.status.id);
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+  emit("dragstart", event);
+}
+</script>
+
+<template>
+  <div
+    class="group relative flex cursor-default items-start gap-2 rounded-[10px] px-2 py-2 transition-colors duration-100"
+    :class="[
+      dragging ? 'opacity-40' : '',
+      'hover:bg-[#f1f7f3]',
+    ]"
+    :title="rowTitle"
+    draggable="true"
+    @click="emit('edit')"
+    @dragstart="onDragStart"
+    @dragend="emit('dragend')"
+  >
+    <span
+      class="mt-[9px] flex h-3 w-1.5 shrink-0 flex-col items-center justify-between opacity-0 transition-opacity duration-100 group-hover:opacity-100"
+      aria-hidden="true"
+    >
+      <span v-for="n in 3" :key="n" class="h-[2px] w-[2px] rounded-full bg-[#b5c4bb]" />
+    </span>
+
+    <div class="mt-[7px]">
+      <StatusDot
+        :state="status.state"
+        :size="10"
+        :title="status.message ?? status.state"
+        :ring="status.state === 'ok'"
+      />
+    </div>
+
+    <div class="min-w-0 flex-1">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-1.5">
+          <span
+            class="truncate text-[12.5px] font-medium leading-5 tracking-[-0.005em]"
+            :class="status.enabled ? 'text-ink' : 'text-muted'"
+          >
+            {{ status.label }}
+          </span>
+          <span
+            v-if="stateBadge"
+            class="shrink-0 rounded-[3px] border px-1 py-px text-[8.5px] font-medium uppercase tracking-[0.04em]"
+            :class="badgeClass"
+          >
+            {{ stateBadge }}
+          </span>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-1.5">
+          <span
+            class="text-[12.5px] font-medium tabular-nums leading-5"
+            :class="latencyColor"
+          >
+            {{ status.state === "pending" ? "—" : formatMs(status.latestMs) }}
+          </span>
+          <StatusDot
+            :state="deviationState"
+            :size="6"
+            :title="medianTitle"
+          />
+        </div>
+      </div>
+
+      <div class="mt-0.5 flex items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-1 text-[9.5px] leading-4 text-faint">
+          <span class="truncate font-mono">{{ status.host }}</span>
+          <span class="text-[#c9d4cd]">·</span>
+          <span class="shrink-0 tabular-nums">{{ status.intervalSecs }}s</span>
+          <template v-if="status.resolvedIp && status.resolvedIp !== status.host">
+            <span class="text-[#c9d4cd]">·</span>
+            <span class="truncate font-mono opacity-80">{{ status.resolvedIp }}</span>
+          </template>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-1.5">
+          <Sparkline :samples="status.samples" :state="status.state" :width="46" :height="15" />
+          <span class="w-[44px] text-right text-[9px] tabular-nums text-faint">
+            {{ status.medianMs === null ? "med —" : `med ${Math.round(status.medianMs)}` }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

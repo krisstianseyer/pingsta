@@ -1,0 +1,180 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Windows installer
+        run: npx tauri build --bundles nsis
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          if-no-files-found: error
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/nsis/*.sig
+            src-tauri/target/release/pingsta.exe
+
+  linux:
+    name: Linux deb + rpm
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev \
+            librsvg2-dev patchelf rpm
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build deb and rpm
+        run: npx tauri build
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          if-no-files-found: error
+          path: |
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/rpm/*.rpm
+
+  release:
+    name: Publish release
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: artifacts/windows
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux
+          path: artifacts/linux
+
+      - name: Install packaging tools
+        run: sudo apt-get update && sudo apt-get install -y p7zip-full
+
+      - name: Assemble release assets
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          mkdir -p out
+
+          SETUP=$(find artifacts/windows -maxdepth 1 -name '*-setup.exe' | head -n 1)
+          SIG=$(find artifacts/windows -maxdepth 1 -name '*-setup.exe.sig' | head -n 1)
+          PORTABLE=$(find artifacts/windows -maxdepth 1 -iname 'pingsta.exe' | head -n 1)
+          if [ -z "$SETUP" ] || [ -z "$SIG" ] || [ -z "$PORTABLE" ]; then
+            echo "Missing Windows build output" >&2
+            find artifacts -type f >&2
+            exit 1
+          fi
+
+          cp "$SETUP" out/
+          cp "$SIG" out/
+          cp "$PORTABLE" out/Pingsta.exe
+          (cd out && 7z a -t7z "Pingsta_${VERSION}_windows_x64_portable.7z" Pingsta.exe >/dev/null)
+          rm out/Pingsta.exe
+
+          cp artifacts/linux/deb/*.deb out/
+          cp artifacts/linux/rpm/*.rpm out/
+
+          export VERSION TAG REPOSITORY
+          python3 - <<'PY'
+          import glob, json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from urllib.parse import quote
+
+          version = os.environ["VERSION"]
+          tag = os.environ["TAG"]
+          repo = os.environ["REPOSITORY"]
+          setup = Path(glob.glob("out/*-setup.exe")[0]).name
+          signature = Path(glob.glob("out/*-setup.exe.sig")[0]).read_text().strip()
+          url = f"https://github.com/{repo}/releases/download/{tag}/{quote(setup)}"
+          payload = {
+              "version": version,
+              "notes": f"Pingsta {version}. See the release notes on GitHub.",
+              "pub_date": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "platforms": {
+                  "windows-x86_64": {"signature": signature, "url": url}
+              },
+          }
+          Path("out/latest.json").write_text(json.dumps(payload, indent=2) + "\n")
+          print(json.dumps(payload, indent=2))
+          PY
+
+          (cd out && sha256sum -- * > SHA256SUMS.txt)
+          ls -lh out
+
+      - name: Create GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "Pingsta ${TAG#v}" \
+              --notes-file .github/release-notes.md \
+              --verify-tag
+          fi
+          gh release upload "$TAG" out/* --clobber
