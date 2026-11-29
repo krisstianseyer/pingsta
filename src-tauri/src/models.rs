@@ -11,6 +11,7 @@ pub struct Settings {
     pub distribute_checks: bool,
     pub theme: String,
     pub ui_scale: String,
+    pub focus_style: String,
     pub green_ms: u64,
     pub yellow_ms: u64,
     pub timeout_ms: u64,
@@ -42,6 +43,7 @@ impl Default for Settings {
             distribute_checks: true,
             theme: "system".into(),
             ui_scale: "normal".into(),
+            focus_style: "border".into(),
             green_ms: 100,
             yellow_ms: 300,
             timeout_ms: 3000,
@@ -92,6 +94,9 @@ impl Settings {
         }
         if !matches!(self.ui_scale.as_str(), "compact" | "normal" | "large") {
             self.ui_scale = "normal".into();
+        }
+        if !matches!(self.focus_style.as_str(), "underline" | "border") {
+            self.focus_style = "border".into();
         }
         self
     }

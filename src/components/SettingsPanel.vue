@@ -84,6 +84,11 @@ const scaleOptions = [
   { id: "large", label: "Large" },
 ] as const;
 
+const focusOptions = [
+  { id: "underline", label: "Underline" },
+  { id: "border", label: "Border + fill" },
+] as const;
+
 const staggerGap = computed(() => {
   const count = Math.max(1, props.staggerCount);
   return Number((props.settings.globalIntervalSecs / count).toFixed(1));
@@ -166,6 +171,28 @@ const staggerHint = computed(() => {
                     : 'text-muted hover:text-ink'
                 "
                 @click="patch({ uiScale: option.id })"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 py-2" title="Mark the target being checked, or next in line, with an underline or a border and tinted background.">
+            <div>
+              <p class="text-[11px] font-medium text-ink">Focus highlight</p>
+              <p class="text-[9px] text-faint">Marks the active target</p>
+            </div>
+            <div class="flex items-center gap-0.5 rounded-lg bg-fill-soft p-0.5">
+              <button
+                v-for="option in focusOptions"
+                :key="option.id"
+                type="button"
+                class="h-7 rounded-[6px] px-2 text-[10px] font-medium transition-colors"
+                :class="
+                  settings.focusStyle === option.id
+                    ? 'bg-panel text-ink shadow-[0_0_0_1px_var(--color-line)]'
+                    : 'text-muted hover:text-ink'
+                "
+                @click="patch({ focusStyle: option.id })"
               >
                 {{ option.label }}
               </button>

@@ -17,6 +17,7 @@ A quiet, tray-first latency monitor for Windows and Linux.
 - The network-health headline turns green when every enabled target is in the green.
 - Hover tooltips explain every setting in the Settings panel.
 - The target being checked, or next in line, carries a horizontal accent line.
+- Focus highlight is selectable: underline, or a brand border with a tinted background.
 - Per-target totals for the stored history window: pings sent, successful responses, failed responses, and slow responses. Each metric has its own explanatory tooltip, and the line can be toggled in Settings → History & data.
 - The title bar now reports the actual build version.
 

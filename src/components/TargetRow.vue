@@ -3,18 +3,26 @@ import { computed } from "vue";
 import StatusDot from "./StatusDot.vue";
 import Sparkline from "./Sparkline.vue";
 import { formatMs, relativeTime } from "../lib/api";
-import type { DotState, TargetStatus } from "../lib/types";
+import type { DotState, FocusStyle, TargetStatus } from "../lib/types";
 
 const props = withDefaults(
   defineProps<{
     status: TargetStatus;
     dragging?: boolean;
     focused?: boolean;
+    focusStyle?: FocusStyle;
     showTotals?: boolean;
     historyHours?: number;
     greenMs?: number;
   }>(),
-  { dragging: false, focused: false, showTotals: false, historyHours: 24, greenMs: 100 },
+  {
+    dragging: false,
+    focused: false,
+    focusStyle: "border",
+    showTotals: false,
+    historyHours: 24,
+    greenMs: 100,
+  },
 );
 
 const emit = defineEmits<{
@@ -106,6 +114,24 @@ const rowTitle = computed(() => {
   return parts.join(" · ");
 });
 
+const rowClass = computed(() => {
+  const classes: string[] = [];
+  if (props.dragging) classes.push("opacity-40");
+  if (props.focused && props.focusStyle === "border") {
+    classes.push(
+      "bg-brand-soft hover:bg-brand-soft before:pointer-events-none before:absolute before:inset-0 before:rounded-[10px] before:border before:border-brand-line before:content-['']",
+    );
+  } else {
+    classes.push("hover:bg-fill-soft");
+    if (props.focused) {
+      classes.push(
+        "after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-brand after:content-['']",
+      );
+    }
+  }
+  return classes;
+});
+
 function onDragStart(event: DragEvent): void {
   event.dataTransfer?.setData("text/plain", props.status.id);
   if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
@@ -116,13 +142,7 @@ function onDragStart(event: DragEvent): void {
 <template>
   <div
     class="group relative flex cursor-default items-start gap-2 rounded-[10px] px-2 py-2 transition-colors duration-100"
-    :class="[
-      dragging ? 'opacity-40' : '',
-      'hover:bg-fill-soft',
-      focused
-        ? 'after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:rounded-full after:bg-brand after:content-[\'\']'
-        : '',
-    ]"
+    :class="rowClass"
     :title="rowTitle"
     draggable="true"
     @click="emit('edit')"

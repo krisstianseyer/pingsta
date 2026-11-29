@@ -2,11 +2,12 @@
 import { ref } from "vue";
 import Icon from "./Icon.vue";
 import TargetRow from "./TargetRow.vue";
-import type { TargetStatus } from "../lib/types";
+import type { FocusStyle, TargetStatus } from "../lib/types";
 
 const props = defineProps<{
   targets: TargetStatus[];
   focusedId: string | null;
+  focusStyle?: FocusStyle;
   filterActive: boolean;
   emptyKind: "none" | "filter";
   showTotals?: boolean;
@@ -72,6 +73,7 @@ function onDragEnd(): void {
           :status="status"
           :dragging="draggingId === status.id"
           :focused="status.id === focusedId"
+          :focus-style="focusStyle"
           :show-totals="showTotals"
           :history-hours="historyHours"
           :green-ms="greenMs"

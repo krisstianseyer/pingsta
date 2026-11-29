@@ -678,6 +678,7 @@ onUnmounted(() => {
             <TargetList
               :targets="visibleTargets"
               :focused-id="focusedId"
+              :focus-style="settings.focusStyle"
               :filter-active="!manualOrder"
               :empty-kind="statuses.length ? 'filter' : 'none'"
               :show-totals="settings.showPingTotals"

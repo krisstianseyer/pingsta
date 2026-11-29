@@ -12,12 +12,14 @@ export interface Target {
 
 export type ThemeMode = "system" | "light" | "dark";
 export type UiScale = "compact" | "normal" | "large";
+export type FocusStyle = "underline" | "border";
 
 export interface Settings {
   globalIntervalSecs: number;
   distributeChecks: boolean;
   theme: ThemeMode;
   uiScale: UiScale;
+  focusStyle: FocusStyle;
   greenMs: number;
   yellowMs: number;
   timeoutMs: number;
@@ -113,6 +115,7 @@ export const DEFAULT_SETTINGS: Settings = {
   distributeChecks: true,
   theme: "system",
   uiScale: "normal",
+  focusStyle: "border",
   greenMs: 100,
   yellowMs: 300,
   timeoutMs: 3000,
