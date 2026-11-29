@@ -21,9 +21,9 @@ pub fn setup(app: &tauri::App) -> tauri::Result<()> {
         pause: pause.clone(),
     });
 
-    let mut builder = TrayIconBuilder::with_id("main-tray")
+    let builder = TrayIconBuilder::with_id("main-tray")
         .tooltip("Pingsta — starting")
-        .icon(Image::from_bytes(include_bytes!("../icons/tray-idle.png"))?)
+        .icon(tray_image("pending"))
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
@@ -48,11 +48,10 @@ pub fn setup(app: &tauri::App) -> tauri::Result<()> {
             }
         });
 
-    if let Some(icon) = app.default_window_icon() {
-        builder = builder.icon(icon.clone());
-    }
-
     builder.build(app)?;
+    if let Ok(snapshot) = crate::build_snapshot(app.handle()) {
+        update(app.handle(), &snapshot);
+    }
     Ok(())
 }
 
@@ -87,17 +86,71 @@ fn toggle_pause(app: &AppHandle) {
     }
 }
 
-fn tray_image(status: &str) -> Image<'static> {
-    let bytes: &'static [u8] = match status {
-        "ok" => include_bytes!("../icons/tray-ok.png"),
-        "slow" => include_bytes!("../icons/tray-slow.png"),
-        "down" => include_bytes!("../icons/tray-down.png"),
-        "paused" => include_bytes!("../icons/tray-paused.png"),
-        _ => include_bytes!("../icons/tray-idle.png"),
+fn status_rgb(status: &str) -> (u8, u8, u8) {
+    match status {
+        "slow" => (211, 145, 32),
+        "down" => (205, 72, 62),
+        "paused" => (139, 150, 148),
+        "pending" => (150, 160, 180),
+        _ => (52, 168, 108),
+    }
+}
+
+fn distance_to_segment(px: f32, py: f32, a: (f32, f32), b: (f32, f32)) -> f32 {
+    let vx = b.0 - a.0;
+    let vy = b.1 - a.1;
+    let length_sq = vx * vx + vy * vy;
+    let t = if length_sq <= f32::EPSILON {
+        0.0
+    } else {
+        (((px - a.0) * vx + (py - a.1) * vy) / length_sq).clamp(0.0, 1.0)
     };
-    Image::from_bytes(bytes).unwrap_or_else(|_| {
-        Image::from_bytes(include_bytes!("../icons/tray-idle.png")).expect("bundled tray icon")
-    })
+    let dx = px - (a.0 + t * vx);
+    let dy = py - (a.1 + t * vy);
+    (dx * dx + dy * dy).sqrt()
+}
+
+/// Draws the tray icon at runtime so every status is guaranteed its own colour,
+/// instead of relying on bundled PNGs being reloaded correctly by the shell.
+fn tray_image(status: &str) -> Image<'static> {
+    const SIZE: u32 = 32;
+    let (r, g, b) = status_rgb(status);
+    let mut rgba = vec![0u8; (SIZE * SIZE * 4) as usize];
+    let center = SIZE as f32 / 2.0;
+    let radius = SIZE as f32 / 2.0 - 0.5;
+    let scale = SIZE as f32 / 24.0;
+    let pulse = [
+        (4.5f32, 12.0f32),
+        (9.0, 12.0),
+        (11.5, 7.0),
+        (14.5, 17.0),
+        (17.0, 12.0),
+        (19.5, 12.0),
+    ]
+    .map(|(x, y)| (x * scale, y * scale));
+
+    for y in 0..SIZE {
+        for x in 0..SIZE {
+            let px = x as f32 + 0.5;
+            let py = y as f32 + 0.5;
+            let d_center = ((px - center).powi(2) + (py - center).powi(2)).sqrt();
+            let coverage = (radius - d_center + 0.5).clamp(0.0, 1.0);
+            if coverage <= 0.0 {
+                continue;
+            }
+            let mut d_line = f32::MAX;
+            for pair in pulse.windows(2) {
+                d_line = d_line.min(distance_to_segment(px, py, pair[0], pair[1]));
+            }
+            let (cr, cg, cb) = if d_line <= 1.7 { (255, 255, 255) } else { (r, g, b) };
+            let index = ((y * SIZE + x) * 4) as usize;
+            rgba[index] = cr;
+            rgba[index + 1] = cg;
+            rgba[index + 2] = cb;
+            rgba[index + 3] = (coverage * 255.0).round() as u8;
+        }
+    }
+    Image::new_owned(rgba, SIZE, SIZE)
 }
 
 pub fn update(app: &AppHandle, snapshot: &Snapshot) {
@@ -105,6 +158,12 @@ pub fn update(app: &AppHandle, snapshot: &Snapshot) {
         return;
     };
     let overall = crate::visible_overall(snapshot);
+    if tray.set_icon(Some(tray_image(overall))).is_err() {
+        // Some Windows shells ignore the first modify request after creation.
+        let _ = tray.set_visible(false);
+        let _ = tray.set_icon(Some(tray_image(overall)));
+        let _ = tray.set_visible(true);
+    }
     let tooltip = if snapshot.paused {
         "Pingsta — monitoring paused".to_string()
     } else if snapshot.summary.down > 0 {
@@ -124,7 +183,6 @@ pub fn update(app: &AppHandle, snapshot: &Snapshot) {
     } else {
         "Pingsta — all systems normal".to_string()
     };
-    let _ = tray.set_icon(Some(tray_image(overall)));
     let _ = tray.set_tooltip(Some(tooltip));
     sync_pause_label(app, snapshot.paused);
 }

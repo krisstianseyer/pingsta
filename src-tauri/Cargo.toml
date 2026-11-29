@@ -1,6 +1,6 @@
 [package]
 name = "pingsta"
-version = "1.0.1"
+version = "1.0.2"
 description = "Multi-target latency monitor for your tray"
 authors = ["Krisstian"]
 edition = "2021"

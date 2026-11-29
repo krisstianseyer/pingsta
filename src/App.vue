@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import TitleBar from "./components/TitleBar.vue";
 import StatusDot from "./components/StatusDot.vue";
@@ -31,14 +31,24 @@ import {
   type Settings,
   type Snapshot,
   type Target,
+  type TargetStatus,
   type UpdateInfo,
 } from "./lib/types";
 
 type Filter = "all" | "attention" | "down";
+type SortKey = "custom" | "name" | "last" | "median";
+
+const SORT_STORAGE_KEY = "pingsta:sort";
+
+function readSort(): SortKey {
+  const stored = localStorage.getItem(SORT_STORAGE_KEY);
+  return stored === "name" || stored === "last" || stored === "median" ? stored : "custom";
+}
 
 const snapshot = ref<Snapshot | null>(null);
 const settingsOpen = ref(false);
 const filter = ref<Filter>("all");
+const sort = ref<SortKey>(readSort());
 const now = ref(Date.now());
 const refreshing = ref(false);
 const savingSettings = ref(false);
@@ -148,12 +158,37 @@ const filters: Array<{ id: Filter; label: string }> = [
   { id: "down", label: "Down" },
 ];
 
+const manualOrder = computed(() => sort.value === "custom" && filter.value === "all");
+
+function metric(value: number | null): number {
+  return value === null ? Number.POSITIVE_INFINITY : value;
+}
+
+function byLabel(a: TargetStatus, b: TargetStatus): number {
+  return a.label.localeCompare(b.label, undefined, { sensitivity: "base", numeric: true });
+}
+
 const visibleTargets = computed(() => {
-  if (filter.value === "attention") {
-    return statuses.value.filter((target) => target.state === "slow" || target.state === "down");
+  const filtered =
+    filter.value === "attention"
+      ? statuses.value.filter((target) => target.state === "slow" || target.state === "down")
+      : filter.value === "down"
+        ? statuses.value.filter((target) => target.state === "down")
+        : statuses.value;
+  if (sort.value === "custom") return filtered;
+  const list = [...filtered];
+  if (sort.value === "name") {
+    list.sort((a, b) => byLabel(a, b) || a.host.localeCompare(b.host));
+  } else if (sort.value === "last") {
+    list.sort((a, b) => metric(a.latestMs) - metric(b.latestMs) || byLabel(a, b));
+  } else {
+    list.sort((a, b) => metric(a.medianMs) - metric(b.medianMs) || byLabel(a, b));
   }
-  if (filter.value === "down") return statuses.value.filter((target) => target.state === "down");
-  return statuses.value;
+  return list;
+});
+
+watch(sort, (value) => {
+  localStorage.setItem(SORT_STORAGE_KEY, value);
 });
 
 const editingTarget = computed<Target | null>(() => {
@@ -548,21 +583,41 @@ onUnmounted(() => {
               </button>
             </div>
 
-            <button
-              type="button"
-              class="flex h-7 shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 text-[10px] font-medium text-white transition-colors hover:bg-brand-strong"
-              title="Add target (Ctrl+N)"
-              @click="openNew"
-            >
-              <Icon name="plus" :size="11" :stroke="2" />
-              Add target
-            </button>
+            <div class="flex shrink-0 items-center gap-1">
+              <label
+                class="relative flex h-7 items-center rounded-lg border border-line bg-white text-muted transition-colors focus-within:border-brand-line hover:border-brand-line"
+                title="Sort targets by custom drag order, name, last response time, or median response time"
+              >
+                <Icon name="chart" :size="10" class="ml-1.5" />
+                <select
+                  v-model="sort"
+                  aria-label="Sort targets"
+                  class="h-full cursor-pointer appearance-none rounded-lg bg-transparent pl-1 pr-4 text-[10px] font-medium text-ink outline-none"
+                >
+                  <option value="custom">Custom</option>
+                  <option value="name">Name</option>
+                  <option value="last">Last ping</option>
+                  <option value="median">Median</option>
+                </select>
+                <Icon name="chevron-down" :size="9" class="pointer-events-none absolute right-1 text-faint" />
+              </label>
+
+              <button
+                type="button"
+                class="flex h-7 shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 text-[10px] font-medium text-white transition-colors hover:bg-brand-strong"
+                title="Add target (Ctrl+N)"
+                @click="openNew"
+              >
+                <Icon name="plus" :size="11" :stroke="2" />
+                Add target
+              </button>
+            </div>
           </div>
 
           <div class="mt-1.5 flex min-h-0 flex-1 flex-col">
             <TargetList
               :targets="visibleTargets"
-              :filter-active="filter !== 'all'"
+              :filter-active="!manualOrder"
               :empty-kind="statuses.length ? 'filter' : 'none'"
               @edit="openEdit"
               @add="openNew"
