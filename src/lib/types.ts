@@ -39,11 +39,19 @@ export interface Settings {
   autoUpdate: boolean;
   checkUpdatesOnLaunch: boolean;
   updateIntervalHours: number;
+  showPingTotals: boolean;
 }
 
 export interface Sample {
   t: number;
   ms: number | null;
+}
+
+export interface PingTotals {
+  sent: number;
+  ok: number;
+  failed: number;
+  slow: number;
 }
 
 export interface TargetStatus {
@@ -62,6 +70,7 @@ export interface TargetStatus {
   message: string | null;
   sampleCount: number;
   nextCheckAt: number | null;
+  totals: PingTotals;
 }
 
 export interface Summary {
@@ -125,6 +134,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoUpdate: true,
   checkUpdatesOnLaunch: true,
   updateIntervalHours: 24,
+  showPingTotals: true,
 };
 
 export const DEFAULT_HOSTS: Array<Pick<Target, "label" | "host">> = [

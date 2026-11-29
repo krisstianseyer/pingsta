@@ -1,4 +1,4 @@
-use crate::models::Sample;
+use crate::models::{PingTotals, Sample};
 use rusqlite::{params, Connection};
 use std::path::Path;
 use std::sync::Mutex;
@@ -112,6 +112,40 @@ impl Store {
             Err(_) => return Vec::new(),
         };
         rows.filter_map(|row| row.ok()).collect()
+    }
+
+    pub fn totals(&self, target_id: &str, green_ms: u64) -> PingTotals {
+        let Ok(conn) = self.conn.lock() else {
+            return PingTotals {
+                sent: 0,
+                ok: 0,
+                failed: 0,
+                slow: 0,
+            };
+        };
+        conn.query_row(
+            "SELECT
+                COUNT(*),
+                COALESCE(SUM(CASE WHEN ms IS NOT NULL THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN ms IS NULL THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN ms IS NOT NULL AND ms > ?2 THEN 1 ELSE 0 END), 0)
+             FROM samples WHERE target_id = ?1",
+            params![target_id, green_ms as f64],
+            |row| {
+                Ok(PingTotals {
+                    sent: row.get::<_, i64>(0)? as u32,
+                    ok: row.get::<_, i64>(1)? as u32,
+                    failed: row.get::<_, i64>(2)? as u32,
+                    slow: row.get::<_, i64>(3)? as u32,
+                })
+            },
+        )
+        .unwrap_or(PingTotals {
+            sent: 0,
+            ok: 0,
+            failed: 0,
+            slow: 0,
+        })
     }
 
     pub fn clear(&self) {

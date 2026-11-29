@@ -9,6 +9,8 @@ const props = defineProps<{
   focusedId: string | null;
   filterActive: boolean;
   emptyKind: "none" | "filter";
+  showTotals?: boolean;
+  historyHours?: number;
 }>();
 
 const emit = defineEmits<{
@@ -69,6 +71,8 @@ function onDragEnd(): void {
           :status="status"
           :dragging="draggingId === status.id"
           :focused="status.id === focusedId"
+          :show-totals="showTotals"
+          :history-hours="historyHours"
           @edit="emit('edit', status.id)"
         />
       </div>

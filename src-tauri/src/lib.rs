@@ -111,6 +111,7 @@ pub fn status_for(
     let successes = state.store.successes(&target.id, settings.median_window);
     let resolved_ip = state.store.last_resolved_ip(&target.id);
     let last_message = state.store.last_message(&target.id);
+    let totals = state.store.totals(&target.id, settings.green_ms);
     let last = samples.last();
     let latest = last.and_then(|sample| sample.ms);
     let checked_at = last.map(|sample| sample.t);
@@ -168,6 +169,7 @@ pub fn status_for(
         message,
         sample_count,
         next_check_at: next_check_at(state, settings, targets, target),
+        totals,
     }
 }
 

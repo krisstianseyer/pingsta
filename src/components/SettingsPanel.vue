@@ -579,6 +579,16 @@ const staggerHint = computed(() => {
               <span class="w-4 text-[9.5px] text-faint">h</span>
             </label>
           </div>
+          <div class="flex items-center justify-between gap-3 py-2" title="Show each target's pings sent, successful responses, failed responses, and slow responses for the stored history window.">
+            <div>
+              <p class="text-[11px] font-medium text-ink">Show ping totals</p>
+              <p class="text-[9px] text-faint">Sent · ok · failed · slow per target</p>
+            </div>
+            <ToggleSwitch
+              :model-value="settings.showPingTotals"
+              @update:model-value="patch({ showPingTotals: $event })"
+            />
+          </div>
           <div class="flex items-center justify-between gap-3 py-2" title="Delete every stored sample, resetting medians and sparklines.">
             <div>
               <p class="text-[11px] font-medium text-ink">Clear latency history</p>

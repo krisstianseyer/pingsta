@@ -250,7 +250,7 @@ function loadJson<T>(key: string): T | null {
 }
 
 const mock = {
-  settings: loadJson<Settings>(SETTINGS_KEY) ?? { ...DEFAULT_SETTINGS },
+  settings: { ...DEFAULT_SETTINGS, ...(loadJson<Settings>(SETTINGS_KEY) ?? {}) },
   targets:
     loadJson<Target[]>(TARGETS_KEY) ?? defaultTargets(),
   samples: {} as Record<string, Sample[]>,
@@ -302,6 +302,7 @@ function buildMockSnapshot(state: typeof mock): Snapshot {
     else if (warm) deviation = "warming";
     else if (latest !== null && med !== null && latest > med * state.settings.medianMultiplier && latest - med > state.settings.medianFloorMs) deviation = "spike";
     const interval = target.intervalSecs ?? state.settings.globalIntervalSecs;
+    const ok = list.filter((sample) => sample.ms !== null).length;
     return {
       id: target.id,
       label: target.label,
@@ -318,6 +319,12 @@ function buildMockSnapshot(state: typeof mock): Snapshot {
       message: latest === null && last ? "Timed out" : null,
       sampleCount: successes.length,
       nextCheckAt: last ? Math.max(Date.now(), last.t + interval * 1000) : Date.now(),
+      totals: {
+        sent: list.length,
+        ok,
+        failed: list.length - ok,
+        slow: list.filter((sample) => sample.ms !== null && sample.ms > state.settings.greenMs).length,
+      },
     };
   });
 

@@ -5,11 +5,16 @@ import Sparkline from "./Sparkline.vue";
 import { formatMs, relativeTime } from "../lib/api";
 import type { DotState, TargetStatus } from "../lib/types";
 
-const props = defineProps<{
-  status: TargetStatus;
-  dragging?: boolean;
-  focused?: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    status: TargetStatus;
+    dragging?: boolean;
+    focused?: boolean;
+    showTotals?: boolean;
+    historyHours?: number;
+  }>(),
+  { dragging: false, focused: false, showTotals: false, historyHours: 24 },
+);
 
 const emit = defineEmits<{
   (event: "edit"): void;
@@ -58,6 +63,24 @@ const badgeClass = computed(() => {
   return "border-warn-line bg-warn-soft text-warn";
 });
 
+const totals = computed(
+  () => props.status.totals ?? { sent: 0, ok: 0, failed: 0, slow: 0 },
+);
+const windowLabel = computed(() => {
+  const hours = props.historyHours;
+  if (hours >= 48 && hours % 24 === 0) return `${hours / 24}d`;
+  return `${hours}h`;
+});
+const totalsTitle = computed(() => {
+  const s = props.status;
+  const t = totals.value;
+  return `${windowLabel.value} totals for ${s.label}: ${t.sent} pings sent, ${t.ok} successful responses, ${t.failed} failed responses, ${t.slow} slow responses (successful replies slower than the green threshold).`;
+});
+
+function count(value: number): string {
+  return value.toLocaleString();
+}
+
 const rowTitle = computed(() => {
   const s = props.status;
   const parts = [`${s.label} (${s.host})`];
@@ -66,6 +89,11 @@ const rowTitle = computed(() => {
   if (s.checkedAt) parts.push(`Checked ${relativeTime(s.checkedAt)}`);
   parts.push(`Every ${s.intervalSecs}s`);
   if (s.message) parts.push(s.message);
+  if (props.showTotals) {
+    parts.push(
+      `${windowLabel.value}: ${s.totals.sent} sent · ${s.totals.ok} ok · ${s.totals.failed} failed · ${s.totals.slow} slow`,
+    );
+  }
   parts.push("Click to edit · drag to reorder");
   return parts.join(" · ");
 });
@@ -159,6 +187,31 @@ function onDragStart(event: DragEvent): void {
             {{ status.medianMs === null ? "med —" : `med ${Math.round(status.medianMs)}` }}
           </span>
         </div>
+      </div>
+
+      <div
+        v-if="showTotals"
+        class="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9px] leading-4 text-faint"
+        :title="totalsTitle"
+      >
+        <span class="shrink-0 rounded-[3px] border border-line bg-fill-soft px-1 text-[8px] font-medium text-muted">
+          {{ windowLabel }}
+        </span>
+        <span class="tabular-nums">
+          <span class="font-medium text-ink">{{ count(totals.sent) }}</span> sent
+        </span>
+        <span class="text-faint-line">·</span>
+        <span class="tabular-nums">
+          <span class="font-medium text-positive">{{ count(totals.ok) }}</span> ok
+        </span>
+        <span class="text-faint-line">·</span>
+        <span class="tabular-nums">
+          <span class="font-medium" :class="totals.failed ? 'text-danger' : ''">{{ count(totals.failed) }}</span> failed
+        </span>
+        <span class="text-faint-line">·</span>
+        <span class="tabular-nums">
+          <span class="font-medium" :class="totals.slow ? 'text-warn' : ''">{{ count(totals.slow) }}</span> slow
+        </span>
       </div>
     </div>
   </div>

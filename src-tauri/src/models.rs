@@ -32,6 +32,7 @@ pub struct Settings {
     pub auto_update: bool,
     pub check_updates_on_launch: bool,
     pub update_interval_hours: u32,
+    pub show_ping_totals: bool,
 }
 
 impl Default for Settings {
@@ -62,6 +63,7 @@ impl Default for Settings {
             auto_update: true,
             check_updates_on_launch: true,
             update_interval_hours: 24,
+            show_ping_totals: true,
         }
     }
 }
@@ -212,6 +214,15 @@ pub struct Sample {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct PingTotals {
+    pub sent: u32,
+    pub ok: u32,
+    pub failed: u32,
+    pub slow: u32,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct TargetStatus {
     pub id: String,
     pub label: String,
@@ -228,6 +239,7 @@ pub struct TargetStatus {
     pub message: Option<String>,
     pub sample_count: u32,
     pub next_check_at: Option<i64>,
+    pub totals: PingTotals,
 }
 
 #[derive(Debug, Clone, Serialize)]
