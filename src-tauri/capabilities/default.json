@@ -16,6 +16,8 @@
     "core:window:allow-set-focus",
     "core:window:allow-is-focused",
     "core:window:allow-is-maximized",
+    "core:window:allow-set-theme",
+    "core:webview:allow-set-webview-zoom",
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "opener:default",

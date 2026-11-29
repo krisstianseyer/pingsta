@@ -30,6 +30,7 @@ pub struct AppState {
     pub in_flight: Mutex<HashSet<String>>,
     pub prev_states: Mutex<HashMap<String, String>>,
     pub prev_summary: Mutex<String>,
+    pub scheduler_origin: Instant,
     pub config_dir: PathBuf,
 }
 
@@ -250,11 +251,12 @@ fn setup_state(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         store,
         paused: AtomicBool::new(false),
         focused: AtomicBool::new(false),
-        force_check: AtomicBool::new(true),
+        force_check: AtomicBool::new(!settings.distribute_checks),
         last_checks: Mutex::new(HashMap::new()),
         in_flight: Mutex::new(HashSet::new()),
         prev_states: Mutex::new(HashMap::new()),
         prev_summary: Mutex::new(String::new()),
+        scheduler_origin: Instant::now(),
         config_dir: dir,
     };
     app.manage(state);

@@ -39,7 +39,7 @@ function close(): void {
   >
     <div data-tauri-drag-region class="flex min-w-0 items-center gap-2">
       <span class="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[6px] bg-brand">
-        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="var(--color-on-brand)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2.5 12h4l2.2-5 3.2 10 2.4-5h7.2" />
         </svg>
       </span>
@@ -82,7 +82,7 @@ function close(): void {
         type="button"
         aria-label="Close"
         title="Quit Pingsta"
-        class="grid h-8 w-9 place-items-center rounded-md text-muted transition-colors duration-100 hover:bg-[#e5484d] hover:text-white"
+        class="grid h-8 w-9 place-items-center rounded-md text-muted transition-colors duration-100 hover:bg-danger hover:text-on-danger"
         @click="close"
       >
         <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">

@@ -81,7 +81,7 @@ function onDragStart(event: DragEvent): void {
     class="group relative flex cursor-default items-start gap-2 rounded-[10px] px-2 py-2 transition-colors duration-100"
     :class="[
       dragging ? 'opacity-40' : '',
-      'hover:bg-[#f2f4fb]',
+      'hover:bg-fill-soft',
     ]"
     :title="rowTitle"
     draggable="true"
@@ -93,7 +93,7 @@ function onDragStart(event: DragEvent): void {
       class="mt-[9px] flex h-3 w-1.5 shrink-0 flex-col items-center justify-between opacity-0 transition-opacity duration-100 group-hover:opacity-100"
       aria-hidden="true"
     >
-      <span v-for="n in 3" :key="n" class="h-[2px] w-[2px] rounded-full bg-[#b3bccf]" />
+      <span v-for="n in 3" :key="n" class="h-[2px] w-[2px] rounded-full bg-dot-idle" />
     </span>
 
     <div class="mt-[7px]">
@@ -141,10 +141,10 @@ function onDragStart(event: DragEvent): void {
       <div class="mt-0.5 flex items-center justify-between gap-2">
         <div class="flex min-w-0 items-center gap-1 text-[9.5px] leading-4 text-faint">
           <span class="truncate font-mono">{{ status.host }}</span>
-          <span class="text-[#c4cbdc]">·</span>
+          <span class="text-faint-line">·</span>
           <span class="shrink-0 tabular-nums">{{ status.intervalSecs }}s</span>
           <template v-if="status.resolvedIp && status.resolvedIp !== status.host">
-            <span class="text-[#c4cbdc]">·</span>
+            <span class="text-faint-line">·</span>
             <span class="truncate font-mono opacity-80">{{ status.resolvedIp }}</span>
           </template>
         </div>

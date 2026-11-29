@@ -53,6 +53,21 @@ async fn tick(app: &AppHandle) {
     };
 
     let now = Instant::now();
+    let origin = state.scheduler_origin;
+    let distribute = settings.distribute_checks;
+    let period_ms = settings.global_interval_secs as f64 * 1_000.0;
+    let global_ids: Vec<String> = targets
+        .iter()
+        .filter(|target| target.enabled && target.interval_secs.is_none())
+        .map(|target| target.id.clone())
+        .collect();
+    let spacing_ms = if global_ids.is_empty() {
+        0.0
+    } else {
+        period_ms / global_ids.len() as f64
+    };
+    let elapsed_ms = now.duration_since(origin).as_secs_f64() * 1_000.0;
+
     let mut due: Vec<Target> = Vec::new();
     {
         let Ok(mut in_flight) = state.in_flight.lock() else {
@@ -65,12 +80,32 @@ async fn tick(app: &AppHandle) {
             if in_flight.contains(&target.id) {
                 continue;
             }
-            let interval = Duration::from_secs(target.interval(&settings));
-            let is_due = force
-                || last_checks
+            let is_due = if force {
+                true
+            } else if distribute && target.interval_secs.is_none() && !global_ids.is_empty() {
+                // Each global-interval entry owns a slot inside the interval window.
+                let index = global_ids
+                    .iter()
+                    .position(|id| id == &target.id)
+                    .unwrap_or(0);
+                let cycle = (elapsed_ms / period_ms).floor();
+                let slot_ms = cycle * period_ms + index as f64 * spacing_ms;
+                if slot_ms > elapsed_ms {
+                    false
+                } else {
+                    let slot = origin + Duration::from_secs_f64(slot_ms / 1_000.0);
+                    last_checks
+                        .get(&target.id)
+                        .map(|last| *last < slot)
+                        .unwrap_or(true)
+                }
+            } else {
+                let interval = Duration::from_secs(target.interval(&settings));
+                last_checks
                     .get(&target.id)
                     .map(|last| now.duration_since(*last) >= interval)
-                    .unwrap_or(true);
+                    .unwrap_or(true)
+            };
             if is_due {
                 in_flight.insert(target.id.clone());
                 due.push(target.clone());

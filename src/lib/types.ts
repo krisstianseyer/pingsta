@@ -10,8 +10,14 @@ export interface Target {
   enabled: boolean;
 }
 
+export type ThemeMode = "system" | "light" | "dark";
+export type UiScale = "compact" | "normal" | "large";
+
 export interface Settings {
   globalIntervalSecs: number;
+  distributeChecks: boolean;
+  theme: ThemeMode;
+  uiScale: UiScale;
   greenMs: number;
   yellowMs: number;
   timeoutMs: number;
@@ -94,6 +100,9 @@ export type UpdateInfo = {
 
 export const DEFAULT_SETTINGS: Settings = {
   globalIntervalSecs: 30,
+  distributeChecks: true,
+  theme: "system",
+  uiScale: "normal",
   greenMs: 100,
   yellowMs: 300,
   timeoutMs: 3000,

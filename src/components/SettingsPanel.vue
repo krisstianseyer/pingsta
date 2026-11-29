@@ -8,6 +8,7 @@ const props = defineProps<{
   settings: Settings;
   saving: boolean;
   app: AppInfo;
+  staggerCount: number;
   updateInfo: UpdateInfo | null;
   updateBusy: "idle" | "checking" | "downloading";
   updatePercent: number | null;
@@ -70,6 +71,28 @@ const progressLabel = computed(() => {
   if (props.updateInfo) return `Version ${props.updateInfo.version} is available.`;
   return "Pingsta is up to date.";
 });
+
+const themeOptions = [
+  { id: "system", label: "System" },
+  { id: "light", label: "Light" },
+  { id: "dark", label: "Dark" },
+] as const;
+
+const scaleOptions = [
+  { id: "compact", label: "Compact" },
+  { id: "normal", label: "Normal" },
+  { id: "large", label: "Large" },
+] as const;
+
+const staggerGap = computed(() => {
+  const count = Math.max(1, props.staggerCount);
+  return Number((props.settings.globalIntervalSecs / count).toFixed(1));
+});
+
+const staggerHint = computed(() => {
+  if (props.staggerCount < 2) return "One global entry — nothing to spread out";
+  return `≈ one check every ${staggerGap.value}s across ${props.staggerCount} entries`;
+});
 </script>
 
 <template>
@@ -89,7 +112,7 @@ const progressLabel = computed(() => {
       </div>
       <button
         type="button"
-        class="flex h-7 items-center gap-1 rounded-lg border border-line bg-white px-2 text-[10px] font-medium text-muted transition-colors hover:bg-fill"
+        class="flex h-7 items-center gap-1 rounded-lg border border-line bg-panel px-2 text-[10px] font-medium text-muted transition-colors hover:bg-fill"
         @click="emit('close')"
       >
         <Icon name="close" :size="11" />
@@ -100,10 +123,63 @@ const progressLabel = computed(() => {
     <div class="mt-3 min-h-0 flex-1 space-y-3 overflow-y-auto pb-2 pr-0.5">
       <section class="rounded-xl border border-line">
         <div class="px-3 pb-1 pt-2.5">
+          <h2 class="text-[11.5px] font-semibold text-ink">Appearance</h2>
+          <p class="mt-0.5 text-[9.5px] leading-4 text-faint">Dark mode uses a soft gray, never pure black.</p>
+        </div>
+        <div class="divide-y divide-line-soft px-3 pb-2">
+          <div class="flex items-center justify-between gap-2 py-2">
+            <div>
+              <p class="text-[11px] font-medium text-ink">Theme</p>
+              <p class="text-[9px] text-faint">System follows Windows</p>
+            </div>
+            <div class="flex items-center gap-0.5 rounded-lg bg-fill-soft p-0.5">
+              <button
+                v-for="option in themeOptions"
+                :key="option.id"
+                type="button"
+                class="h-7 rounded-[6px] px-2 text-[10px] font-medium transition-colors"
+                :class="
+                  settings.theme === option.id
+                    ? 'bg-panel text-ink shadow-[0_0_0_1px_var(--color-line)]'
+                    : 'text-muted hover:text-ink'
+                "
+                @click="patch({ theme: option.id })"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 py-2">
+            <div>
+              <p class="text-[11px] font-medium text-ink">UI size</p>
+              <p class="text-[9px] text-faint">Scales text and spacing</p>
+            </div>
+            <div class="flex items-center gap-0.5 rounded-lg bg-fill-soft p-0.5">
+              <button
+                v-for="option in scaleOptions"
+                :key="option.id"
+                type="button"
+                class="h-7 rounded-[6px] px-2 text-[10px] font-medium transition-colors"
+                :class="
+                  settings.uiScale === option.id
+                    ? 'bg-panel text-ink shadow-[0_0_0_1px_var(--color-line)]'
+                    : 'text-muted hover:text-ink'
+                "
+                @click="patch({ uiScale: option.id })"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-xl border border-line">
+        <div class="px-3 pb-1 pt-2.5">
           <h2 class="text-[11.5px] font-semibold text-ink">Monitoring</h2>
           <p class="mt-0.5 text-[9.5px] leading-4 text-faint">Applied to every target unless it overrides the value.</p>
         </div>
-        <div class="divide-y divide-[#eff2f9] px-3 pb-1">
+        <div class="divide-y divide-line-soft px-3 pb-1">
           <div class="flex items-center justify-between gap-3 py-2">
             <div>
               <p class="text-[11px] font-medium text-ink">Global interval</p>
@@ -120,6 +196,19 @@ const progressLabel = computed(() => {
               />
               <span class="w-3 text-[9.5px] text-faint">s</span>
             </label>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 py-2">
+            <div class="min-w-0">
+              <p class="text-[11px] font-medium text-ink">Distribute checks evenly</p>
+              <p class="text-[9px] text-faint">
+                {{ settings.distributeChecks ? staggerHint : "All entries are checked at the same moment" }}
+              </p>
+            </div>
+            <ToggleSwitch
+              :model-value="settings.distributeChecks"
+              @update:model-value="patch({ distributeChecks: $event })"
+            />
           </div>
 
           <div class="flex items-center justify-between gap-3 py-2">
@@ -188,7 +277,7 @@ const progressLabel = computed(() => {
             The second dot turns yellow when the latest reply is significantly longer than the rolling median.
           </p>
         </div>
-        <div class="divide-y divide-[#eff2f9] px-3 pb-1">
+        <div class="divide-y divide-line-soft px-3 pb-1">
           <div class="flex items-center justify-between gap-3 py-2">
             <div>
               <p class="text-[11px] font-medium text-ink">Window</p>
@@ -273,7 +362,7 @@ const progressLabel = computed(() => {
             @update:model-value="patch({ notifications: $event })"
           />
         </div>
-        <div class="divide-y divide-[#eff2f9] border-t border-line px-3 pb-1" :class="settings.notifications ? '' : 'opacity-50'">
+        <div class="divide-y divide-line-soft border-t border-line px-3 pb-1" :class="settings.notifications ? '' : 'opacity-50'">
           <div class="flex items-center justify-between py-1.5">
             <p class="text-[10.5px] text-ink">Target goes down or times out</p>
             <ToggleSwitch
@@ -335,7 +424,7 @@ const progressLabel = computed(() => {
             {{ app.os === "linux" ? "Uses XDG autostart on Linux." : "Starts with your Windows user session." }}
           </p>
         </div>
-        <div class="divide-y divide-[#eff2f9] px-3 pb-1">
+        <div class="divide-y divide-line-soft px-3 pb-1">
           <div class="flex items-center justify-between gap-3 py-2">
             <div>
               <p class="text-[11px] font-medium text-ink">Start at login</p>
@@ -375,7 +464,7 @@ const progressLabel = computed(() => {
           <h2 class="text-[11.5px] font-semibold text-ink">Updates</h2>
           <p class="mt-0.5 text-[9.5px] leading-4 text-faint">Signed builds from GitHub Releases.</p>
         </div>
-        <div class="divide-y divide-[#eff2f9] px-3 pb-2">
+        <div class="divide-y divide-line-soft px-3 pb-2">
           <div class="flex items-center justify-between gap-3 py-2">
             <div>
               <p class="text-[11px] font-medium text-ink">Automatically check</p>
@@ -435,7 +524,7 @@ const progressLabel = computed(() => {
                 <button
                   v-if="updateInfo && canInstall"
                   type="button"
-                  class="flex h-7 items-center gap-1 rounded-lg bg-brand px-2.5 text-[10px] font-medium text-white hover:bg-brand-strong disabled:opacity-60"
+                  class="flex h-7 items-center gap-1 rounded-lg bg-brand px-2.5 text-[10px] font-medium text-on-brand hover:bg-brand-strong disabled:opacity-60"
                   :disabled="updateBusy === 'downloading'"
                   @click="emit('install-update')"
                 >
@@ -445,7 +534,7 @@ const progressLabel = computed(() => {
                 <button
                   v-else-if="updateInfo"
                   type="button"
-                  class="flex h-7 items-center gap-1 rounded-lg bg-brand px-2.5 text-[10px] font-medium text-white hover:bg-brand-strong"
+                  class="flex h-7 items-center gap-1 rounded-lg bg-brand px-2.5 text-[10px] font-medium text-on-brand hover:bg-brand-strong"
                   @click="emit('open-releases')"
                 >
                   <Icon name="external" :size="11" />
@@ -454,7 +543,7 @@ const progressLabel = computed(() => {
                 <button
                   v-else
                   type="button"
-                  class="flex h-7 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[10px] font-medium text-muted hover:bg-fill disabled:opacity-60"
+                  class="flex h-7 items-center gap-1 rounded-lg border border-line bg-panel px-2.5 text-[10px] font-medium text-muted hover:bg-fill disabled:opacity-60"
                   :disabled="updateBusy !== 'idle'"
                   @click="emit('check-update')"
                 >
@@ -472,7 +561,7 @@ const progressLabel = computed(() => {
           <h2 class="text-[11.5px] font-semibold text-ink">History & data</h2>
           <p class="mt-0.5 text-[9.5px] leading-4 text-faint">Samples live in a local SQLite file. Nothing is uploaded.</p>
         </div>
-        <div class="divide-y divide-[#eff2f9] px-3 pb-1">
+        <div class="divide-y divide-line-soft px-3 pb-1">
           <div class="flex items-center justify-between gap-3 py-2">
             <div>
               <p class="text-[11px] font-medium text-ink">Keep history for</p>
@@ -498,7 +587,7 @@ const progressLabel = computed(() => {
             <button
               type="button"
               class="flex h-7 items-center gap-1 rounded-lg px-2 text-[10px] font-medium transition-colors"
-              :class="confirmingClear ? 'bg-danger text-white hover:bg-[#a83630]' : 'border border-line bg-white text-danger hover:bg-danger-soft'"
+              :class="confirmingClear ? 'bg-danger text-on-danger hover:bg-danger-strong' : 'border border-line bg-panel text-danger hover:bg-danger-soft'"
               @click="askClear"
             >
               <Icon name="trash" :size="11" />
@@ -511,8 +600,8 @@ const progressLabel = computed(() => {
       <section class="rounded-xl border border-line px-3 py-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex min-w-0 items-center gap-2">
-            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-brand">
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-brand text-on-brand">
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2.5 12h4l2.2-5 3.2 10 2.4-5h7.2" />
               </svg>
             </span>
@@ -523,7 +612,7 @@ const progressLabel = computed(() => {
           </div>
           <button
             type="button"
-            class="flex h-7 items-center gap-1 rounded-lg border border-line bg-white px-2 text-[10px] font-medium text-muted transition-colors hover:bg-fill hover:text-brand"
+            class="flex h-7 items-center gap-1 rounded-lg border border-line bg-panel px-2 text-[10px] font-medium text-muted transition-colors hover:bg-fill hover:text-brand"
             @click="emit('open-releases')"
           >
             <Icon name="external" :size="11" />

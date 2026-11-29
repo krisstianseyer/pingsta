@@ -15,9 +15,9 @@ const color: Record<DotState, string> = {
   ok: "bg-positive",
   slow: "bg-warn",
   down: "bg-danger",
-  pending: "bg-[#c3cbda]",
-  paused: "bg-[#c3cbda]",
-  disabled: "bg-[#d7dce7]",
+  pending: "bg-dot-pending",
+  paused: "bg-dot-pending",
+  disabled: "bg-dot-disabled",
 };
 </script>
 

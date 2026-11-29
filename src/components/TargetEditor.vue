@@ -121,7 +121,7 @@ function remove(): void {
     <button
       type="button"
       aria-label="Close editor"
-      class="absolute inset-0 bg-[#eef1fb]/55 backdrop-blur-[1px]"
+      class="absolute inset-0 bg-shell/70 backdrop-blur-[1px]"
       @click="emit('close')"
     />
 
@@ -231,7 +231,7 @@ function remove(): void {
           </div>
         </div>
 
-        <div class="flex items-center justify-between rounded-xl border border-line bg-[#fafcff] px-3 py-2.5">
+        <div class="flex items-center justify-between rounded-xl border border-line bg-panel-soft px-3 py-2.5">
           <div>
             <p class="text-[11.5px] font-medium text-ink">Enabled</p>
             <p class="mt-0.5 text-[9.5px] text-faint">Include this target in each sweep.</p>
@@ -250,7 +250,7 @@ function remove(): void {
             v-if="!isNew"
             type="button"
             class="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium transition-colors"
-            :class="confirmingDelete ? 'bg-danger text-white hover:bg-[#a83630]' : 'text-danger hover:bg-danger-soft'"
+            :class="confirmingDelete ? 'bg-danger text-on-danger hover:bg-danger-strong' : 'text-danger hover:bg-danger-soft'"
             @click="remove"
           >
             <Icon name="trash" :size="13" />
@@ -261,14 +261,14 @@ function remove(): void {
           <div class="flex items-center gap-2">
             <button
               type="button"
-              class="h-8 rounded-lg border border-line bg-white px-3 text-[11px] font-medium text-muted transition-colors hover:bg-fill"
+              class="h-8 rounded-lg border border-line bg-panel px-3 text-[11px] font-medium text-muted transition-colors hover:bg-fill"
               @click="emit('close')"
             >
               Cancel
             </button>
             <button
               type="button"
-              class="flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-[11px] font-medium text-white transition-colors hover:bg-brand-strong disabled:opacity-60"
+              class="flex h-8 items-center gap-1.5 rounded-lg bg-brand px-3 text-[11px] font-medium text-on-brand transition-colors hover:bg-brand-strong disabled:opacity-60"
               :disabled="saving"
               @click="submit"
             >

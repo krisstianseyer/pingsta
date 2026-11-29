@@ -13,9 +13,9 @@ const props = withDefaults(
 );
 
 const stroke = computed(() => {
-  if (props.state === "down") return "#c2413a";
-  if (props.state === "slow") return "#c98a12";
-  return "#0f7a4a";
+  if (props.state === "down") return "var(--color-danger)";
+  if (props.state === "slow") return "var(--color-warn)";
+  return "var(--color-positive)";
 });
 
 const geometry = computed(() => {
@@ -53,7 +53,7 @@ const geometry = computed(() => {
     aria-hidden="true"
     class="overflow-visible"
   >
-    <path v-if="geometry.area" :d="geometry.area" fill="#0f7a4a" opacity="0.07" />
+    <path v-if="geometry.area" :d="geometry.area" fill="var(--color-positive)" opacity="0.07" />
     <path
       v-if="geometry.line"
       :d="geometry.line"
@@ -70,7 +70,7 @@ const geometry = computed(() => {
       width="1.4"
       height="3"
       rx="0.7"
-      fill="#c2413a"
+      fill="var(--color-danger)"
       opacity="0.7"
     />
   </svg>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import TitleBar from "./components/TitleBar.vue";
 import StatusDot from "./components/StatusDot.vue";
 import Icon from "./components/Icon.vue";
@@ -32,6 +33,7 @@ import {
   type Snapshot,
   type Target,
   type TargetStatus,
+  type UiScale,
   type UpdateInfo,
 } from "./lib/types";
 
@@ -82,6 +84,51 @@ const app = computed(
     },
 );
 const paused = computed(() => snapshot.value?.paused ?? false);
+
+const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+const systemDark = ref(darkMedia.matches);
+const resolvedTheme = computed<"light" | "dark">(() => {
+  const mode = settings.value.theme;
+  if (mode === "light" || mode === "dark") return mode;
+  return systemDark.value ? "dark" : "light";
+});
+
+const UI_ZOOM: Record<UiScale, number> = { compact: 1, normal: 1.25, large: 1.5 };
+const staggerCount = computed(
+  () =>
+    (snapshot.value?.definitions ?? []).filter(
+      (target) => target.enabled && target.intervalSecs === null,
+    ).length,
+);
+
+function onSystemTheme(event: MediaQueryListEvent): void {
+  systemDark.value = event.matches;
+}
+
+function applyChrome(theme: "light" | "dark"): void {
+  document.documentElement.classList.toggle("dark", theme === "dark");
+  document.documentElement.style.colorScheme = theme;
+  if (win) {
+    const mode = settings.value.theme;
+    void win.setTheme(mode === "light" || mode === "dark" ? mode : null).catch(() => {});
+  }
+}
+
+async function applyUiScale(): Promise<void> {
+  const zoom = UI_ZOOM[settings.value.uiScale] ?? 1;
+  if (isTauri) {
+    try {
+      await getCurrentWebview().setZoom(zoom);
+    } catch {
+      /* keep the previous zoom */
+    }
+  } else {
+    document.documentElement.style.zoom = String(zoom);
+  }
+}
+
+watch(resolvedTheme, applyChrome, { immediate: true });
+watch(() => settings.value.uiScale, () => void applyUiScale(), { immediate: true });
 
 const overall = computed<"ok" | "slow" | "down" | "pending" | "paused">(() => {
   if (paused.value) return "paused";
@@ -202,10 +249,10 @@ const lastChecked = computed(() => relativeTime(summary.value?.lastCheckedAt ?? 
 const storageLabel = computed(() => `Local · ${settings.value.historyHours} h history`);
 
 const heroTone = computed(() => {
-  if (hero.value.tone === "danger") return "border-danger-line bg-[#fdf4f3]";
-  if (hero.value.tone === "warn") return "border-warn-line bg-[#fdf9ef]";
-  if (hero.value.tone === "ok") return "border-brand-line bg-[#f2f4fd]";
-  return "border-line bg-[#f6f8fd]";
+  if (hero.value.tone === "danger") return "border-danger-line bg-danger-soft";
+  if (hero.value.tone === "warn") return "border-warn-line bg-warn-soft";
+  if (hero.value.tone === "ok") return "border-brand-line bg-brand-soft";
+  return "border-line bg-fill-soft";
 });
 
 const heroAccent = computed(() => {
@@ -412,6 +459,7 @@ function onKeydown(event: KeyboardEvent): void {
 
 onMounted(async () => {
   window.addEventListener("keydown", onKeydown);
+  darkMedia.addEventListener("change", onSystemTheme);
   tickTimer = window.setInterval(() => (now.value = Date.now()), 4000);
 
   unlistenStatus = await listenSnapshot(applySnapshot);
@@ -447,6 +495,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   window.removeEventListener("keydown", onKeydown);
+  darkMedia.removeEventListener("change", onSystemTheme);
   window.clearInterval(tickTimer);
   window.clearInterval(updateTimer);
   window.clearTimeout(refreshTimer);
@@ -456,7 +505,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex h-full flex-col overflow-hidden rounded-[12px] border border-[#dde3ef] bg-shell">
+  <div class="flex h-full flex-col overflow-hidden rounded-[12px] border border-line bg-shell">
     <TitleBar :minimize-to-tray="settings.minimizeToTray" :paused="paused" />
 
     <main class="relative mx-1.5 mb-1.5 flex min-h-0 flex-1 flex-col rounded-[20px] border border-line bg-panel px-4 pb-2.5 pt-3">
@@ -471,7 +520,7 @@ onUnmounted(() => {
               <span class="truncate text-muted">
                 {{ paused ? "Paused" : overall === "down" ? "Attention needed" : overall === "slow" ? "Degraded" : overall === "pending" ? "Starting…" : "Monitoring" }}
               </span>
-              <span class="text-[#c4cbdc]">·</span>
+              <span class="text-faint-line">·</span>
               <span class="truncate text-faint">{{ enabledCount }} targets · {{ lastChecked }}</span>
             </div>
 
@@ -480,7 +529,7 @@ onUnmounted(() => {
                 type="button"
                 :aria-label="paused ? 'Resume monitoring' : 'Pause monitoring'"
                 :title="paused ? 'Resume monitoring' : 'Pause monitoring'"
-                class="grid h-7 w-7 place-items-center rounded-lg border border-line bg-white text-muted transition-colors hover:border-brand-line hover:bg-brand-soft hover:text-brand"
+                class="grid h-7 w-7 place-items-center rounded-lg border border-line bg-panel text-muted transition-colors hover:border-brand-line hover:bg-brand-soft hover:text-brand"
                 @click="togglePause"
               >
                 <Icon :name="paused ? 'play' : 'pause'" :size="12" :stroke="1.9" />
@@ -489,7 +538,7 @@ onUnmounted(() => {
                 type="button"
                 aria-label="Check all targets now"
                 title="Check all now (Ctrl+R)"
-                class="grid h-7 w-7 place-items-center rounded-lg border border-line bg-white text-muted transition-colors hover:border-brand-line hover:bg-brand-soft hover:text-brand"
+                class="grid h-7 w-7 place-items-center rounded-lg border border-line bg-panel text-muted transition-colors hover:border-brand-line hover:bg-brand-soft hover:text-brand"
                 @click="refresh"
               >
                 <Icon name="refresh" :size="12" :class="refreshing ? 'animate-spin' : ''" />
@@ -498,7 +547,7 @@ onUnmounted(() => {
                 type="button"
                 aria-label="Settings"
                 title="Settings (Ctrl+,)"
-                class="grid h-7 w-7 place-items-center rounded-lg border border-line bg-white text-muted transition-colors hover:border-brand-line hover:bg-brand-soft hover:text-brand"
+                class="grid h-7 w-7 place-items-center rounded-lg border border-line bg-panel text-muted transition-colors hover:border-brand-line hover:bg-brand-soft hover:text-brand"
                 @click="settingsOpen = true"
               >
                 <Icon name="settings" :size="12" />
@@ -516,14 +565,14 @@ onUnmounted(() => {
                 <p class="mt-1 max-w-[290px] text-[10px] leading-4 text-muted">{{ hero.detail }}</p>
               </div>
               <div class="mt-0.5 flex shrink-0 flex-col items-end gap-1">
-                <span class="rounded-[5px] border border-white/80 bg-white/70 px-1.5 py-0.5 text-[8.5px] font-medium uppercase tracking-[0.06em] text-muted">
+                <span class="rounded-[5px] border border-panel/80 bg-panel/70 px-1.5 py-0.5 text-[8.5px] font-medium uppercase tracking-[0.06em] text-muted">
                   {{ paused ? "paused" : "live" }}
                 </span>
                 <span class="text-[8.5px] tabular-nums text-faint">{{ clockTime(summary?.lastCheckedAt ?? null) }}</span>
               </div>
             </div>
 
-            <div class="mt-2.5 grid grid-cols-3 divide-x divide-[#dfe6f2] border-t border-[#dfe6f2] pt-2">
+            <div class="mt-2.5 grid grid-cols-3 divide-x divide-split border-t border-split pt-2">
               <div class="pr-2">
                 <p class="text-[8.5px] uppercase tracking-[0.08em] text-faint">Average</p>
                 <p class="mt-0.5 text-[13px] font-medium tabular-nums" :class="heroAccent">{{ formatMs(summary?.avgMs ?? null) }}</p>
@@ -551,7 +600,7 @@ onUnmounted(() => {
             </p>
             <button
               type="button"
-              class="rounded-md bg-brand px-2 py-1 text-[9px] font-medium text-white transition-colors hover:bg-brand-strong"
+              class="rounded-md bg-brand px-2 py-1 text-[9px] font-medium text-on-brand transition-colors hover:bg-brand-strong"
               @click="installFoundUpdate"
             >
               {{ app.os === "windows" ? "Install" : "Get it" }}
@@ -559,7 +608,7 @@ onUnmounted(() => {
             <button
               type="button"
               aria-label="Dismiss update"
-              class="grid h-5 w-5 place-items-center rounded-md text-brand/70 hover:bg-white hover:text-brand"
+              class="grid h-5 w-5 place-items-center rounded-md text-brand/70 hover:bg-panel hover:text-brand"
               @click="dismissUpdate"
             >
               <Icon name="close" :size="10" />
@@ -567,17 +616,17 @@ onUnmounted(() => {
           </div>
 
           <div class="mt-2.5 flex shrink-0 items-center justify-between gap-2">
-            <div class="flex items-center gap-0.5 rounded-lg bg-[#f4f6fc] p-0.5">
+            <div class="flex items-center gap-0.5 rounded-lg bg-fill-soft p-0.5">
               <button
                 v-for="item in filters"
                 :key="item.id"
                 type="button"
                 class="flex h-7 items-center gap-1 rounded-[7px] px-2 text-[10px] font-medium transition-colors"
-                :class="filter === item.id ? 'bg-white text-ink shadow-[0_0_0_1px_#e0e5f1]' : 'text-muted hover:text-ink'"
+                :class="filter === item.id ? 'bg-panel text-ink shadow-[0_0_0_1px_var(--color-line)]' : 'text-muted hover:text-ink'"
                 @click="filter = item.id"
               >
                 {{ item.label }}
-                <span class="text-[8.5px] tabular-nums" :class="filter === item.id ? 'text-faint' : 'text-[#9aa3b6]'">
+                <span class="text-[8.5px] tabular-nums" :class="filter === item.id ? 'text-faint' : 'text-faint'">
                   {{ filterCounts[item.id] }}
                 </span>
               </button>
@@ -585,7 +634,7 @@ onUnmounted(() => {
 
             <div class="flex shrink-0 items-center gap-1">
               <label
-                class="relative flex h-7 items-center rounded-lg border border-line bg-white text-muted transition-colors focus-within:border-brand-line hover:border-brand-line"
+                class="relative flex h-7 items-center rounded-lg border border-line bg-panel text-muted transition-colors focus-within:border-brand-line hover:border-brand-line"
                 title="Sort targets by custom drag order, name, last response time, or median response time"
               >
                 <Icon name="chart" :size="10" class="ml-1.5" />
@@ -604,7 +653,7 @@ onUnmounted(() => {
 
               <button
                 type="button"
-                class="flex h-7 shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 text-[10px] font-medium text-white transition-colors hover:bg-brand-strong"
+                class="flex h-7 shrink-0 items-center gap-1 rounded-lg bg-brand px-2.5 text-[10px] font-medium text-on-brand transition-colors hover:bg-brand-strong"
                 title="Add target (Ctrl+N)"
                 @click="openNew"
               >
@@ -647,6 +696,7 @@ onUnmounted(() => {
           :settings="settings"
           :saving="savingSettings"
           :app="app"
+          :stagger-count="staggerCount"
           :update-info="updateInfo"
           :update-busy="updateBusy"
           :update-percent="updatePercent"

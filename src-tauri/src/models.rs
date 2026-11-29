@@ -8,6 +8,9 @@ pub const DEFAULT_TARGET_LIMIT: usize = 100;
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
     pub global_interval_secs: u64,
+    pub distribute_checks: bool,
+    pub theme: String,
+    pub ui_scale: String,
     pub green_ms: u64,
     pub yellow_ms: u64,
     pub timeout_ms: u64,
@@ -35,6 +38,9 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             global_interval_secs: 30,
+            distribute_checks: true,
+            theme: "system".into(),
+            ui_scale: "normal".into(),
             green_ms: 100,
             yellow_ms: 300,
             timeout_ms: 3000,
@@ -79,6 +85,12 @@ impl Settings {
         self.median_floor_ms = self.median_floor_ms.clamp(0.0, 2000.0);
         self.history_hours = self.history_hours.clamp(1, 168);
         self.update_interval_hours = self.update_interval_hours.clamp(1, 168);
+        if !matches!(self.theme.as_str(), "light" | "dark" | "system") {
+            self.theme = "system".into();
+        }
+        if !matches!(self.ui_scale.as_str(), "compact" | "normal" | "large") {
+            self.ui_scale = "normal".into();
+        }
         self
     }
 }

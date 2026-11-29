@@ -11,6 +11,8 @@ A quiet, tray-first latency monitor for Windows and Linux.
 - Tray icon tinted by overall health, with Show / Check now / Pause / Quit.
 - Starts at login, hidden in the tray, with no admin rights required.
 - Signed Windows self-updates with configurable automatic checks.
+- Evenly distributed checks: when entries share the global interval, each one gets its own slot (e.g. 30 s across 6 entries checks one every 5 s).
+- Light, dark (soft gray), and system themes, plus Compact / Normal / Large UI sizing.
 
 ### Packages
 
