@@ -1,6 +1,10 @@
-## Pingsta
+## Pingy Fingers
 
 A quiet, tray-first latency monitor for Windows and Linux.
+
+### Renamed from Pingsta
+
+Version 2.0.0 is the former Pingsta under a new name. The app identifier changes to `com.krisstian.pingyfingers`, so settings and the 24-hour history start fresh; existing installs keep working but do not migrate their data. The source repository is now `krisstianseyer/pingy-fingers`, and the signed updater follows that repository.
 
 ### Highlights
 
@@ -23,7 +27,7 @@ A quiet, tray-first latency monitor for Windows and Linux.
 
 ### Packages
 
-- Windows: NSIS installer (per-user) and portable `.7z`.
+- Windows: NSIS installer (per-user) and portable `.exe`.
 - Debian / Ubuntu: `.deb`.
 - Fedora / RHEL: `.rpm`.
 

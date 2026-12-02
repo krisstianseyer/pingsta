@@ -18,12 +18,12 @@ import {
 
 export const isTauri = "__TAURI_INTERNALS__" in window;
 
-export const REPO_URL = "https://github.com/krisstianseyer/pingsta";
+export const REPO_URL = "https://github.com/krisstianseyer/pingy-fingers";
 export const RELEASES_URL = `${REPO_URL}/releases/latest`;
 
-const STATUS_EVENT = "pingsta://status";
-const SETTINGS_KEY = "pingsta:settings";
-const TARGETS_KEY = "pingsta:targets";
+const STATUS_EVENT = "pingy-fingers://status";
+const SETTINGS_KEY = "pingy-fingers:settings";
+const TARGETS_KEY = "pingy-fingers:targets";
 
 export async function getSnapshot(): Promise<Snapshot> {
   if (isTauri) return invoke<Snapshot>("get_snapshot");
@@ -120,7 +120,7 @@ function compareVersions(a: string, b: string): number {
 
 async function checkLinuxRelease(): Promise<UpdateInfo | null> {
   try {
-    const response = await fetch(`https://api.github.com/repos/krisstianseyer/pingsta/releases/latest`, {
+    const response = await fetch(`https://api.github.com/repos/krisstianseyer/pingy-fingers/releases/latest`, {
       headers: { Accept: "application/vnd.github+json" },
     });
     if (!response.ok) return null;

@@ -1,13 +1,13 @@
 [package]
-name = "pingsta"
-version = "1.5.0"
+name = "pingy-fingers"
+version = "2.0.0"
 description = "Multi-target latency monitor for your tray"
 authors = ["Krisstian"]
 edition = "2021"
 rust-version = "1.90"
 
 [lib]
-name = "pingsta_lib"
+name = "pingy_fingers_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

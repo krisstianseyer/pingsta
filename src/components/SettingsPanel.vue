@@ -69,7 +69,7 @@ const progressLabel = computed(() => {
     return props.updatePercent === null ? "Downloading…" : `Downloading ${props.updatePercent}%`;
   }
   if (props.updateInfo) return `Version ${props.updateInfo.version} is available.`;
-  return "Pingsta is up to date.";
+  return "Pingy Fingers is up to date.";
 });
 
 const themeOptions = [
@@ -430,7 +430,7 @@ const staggerHint = computed(() => {
               @update:model-value="patch({ notifySummary: $event })"
             />
           </div>
-          <div class="flex items-center justify-between py-1.5" title="Skip notifications while the Pingsta window has focus.">
+          <div class="flex items-center justify-between py-1.5" title="Skip notifications while the Pingy Fingers window has focus.">
             <div>
               <p class="text-[10.5px] text-ink">Suppress while window is focused</p>
               <p class="text-[9px] text-faint">Avoid interrupting you mid-task</p>
@@ -452,7 +452,7 @@ const staggerHint = computed(() => {
           </p>
         </div>
         <div class="divide-y divide-line-soft px-3 pb-1">
-          <div class="flex items-center justify-between gap-3 py-2" title="Launch Pingsta automatically when you sign in to this account.">
+          <div class="flex items-center justify-between gap-3 py-2" title="Launch Pingy Fingers automatically when you sign in to this account.">
             <div>
               <p class="text-[11px] font-medium text-ink">Start at login</p>
               <p class="text-[9px] text-faint">No admin rights required</p>
@@ -643,7 +643,7 @@ const staggerHint = computed(() => {
               </svg>
             </span>
             <div class="min-w-0">
-              <p class="text-[11px] font-medium text-ink">Pingsta {{ app.version }}</p>
+              <p class="text-[11px] font-medium text-ink">Pingy Fingers {{ app.version }}</p>
               <p class="truncate text-[9px] text-faint">{{ app.os === "linux" ? "Linux" : app.os === "windows" ? "Windows" : "Web preview" }} · ICMP via system ping</p>
             </div>
           </div>

@@ -43,7 +43,7 @@ function close(): void {
           <path d="M2.5 12h4l2.2-5 3.2 10 2.4-5h7.2" />
         </svg>
       </span>
-      <span class="truncate text-[12.5px] font-medium tracking-[-0.01em] text-ink/85">Pingsta</span>
+      <span class="truncate text-[12.5px] font-medium tracking-[-0.01em] text-ink/85">Pingy Fingers</span>
       <span class="rounded-[4px] border border-brand-line bg-brand-soft px-1 py-px text-[9.5px] font-medium tracking-[0.02em] text-brand">
         v{{ appVersion }}
       </span>
@@ -81,7 +81,7 @@ function close(): void {
       <button
         type="button"
         aria-label="Close"
-        title="Quit Pingsta"
+        title="Quit Pingy Fingers"
         class="grid h-8 w-9 place-items-center rounded-md text-muted transition-colors duration-100 hover:bg-danger hover:text-on-danger"
         @click="close"
       >

@@ -371,7 +371,7 @@ fn save_settings(app: AppHandle, settings: Settings) -> Result<Settings, String>
 #[tauri::command]
 fn save_targets(app: AppHandle, targets: Vec<Target>) -> Result<Vec<Target>, String> {
     if targets.len() > models::DEFAULT_TARGET_LIMIT {
-        return Err("Pingsta supports up to 100 targets.".into());
+        return Err("Pingy Fingers supports up to 100 targets.".into());
     }
     let mut sanitized = Vec::with_capacity(targets.len());
     let mut ids = HashSet::new();
@@ -505,5 +505,5 @@ pub fn run() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running Pingsta");
+        .expect("error while running Pingy Fingers");
 }

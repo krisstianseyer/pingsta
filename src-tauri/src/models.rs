@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
-pub const STATUS_EVENT: &str = "pingsta://status";
-pub const REPO_URL: &str = "https://github.com/krisstianseyer/pingsta";
+pub const STATUS_EVENT: &str = "pingy-fingers://status";
+pub const REPO_URL: &str = "https://github.com/krisstianseyer/pingy-fingers";
 pub const DEFAULT_TARGET_LIMIT: usize = 100;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

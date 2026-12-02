@@ -219,14 +219,14 @@ fn record_transition(app: &AppHandle, snapshot: &Snapshot, status: &TargetStatus
                         (target_timeout(settings, snapshot, &status.id) as f64 / 1000.0).round()
                     )
                 };
-                notice = Some(("Pingsta — target down".into(), body));
+                notice = Some(("Pingy Fingers — target down".into(), body));
             } else if prev_state == "down" && status.state != "down" && settings.notify_recovery {
                 let body = format!(
                     "{} is responding again ({}).",
                     status.label,
                     format_ms(status.latest_ms)
                 );
-                notice = Some(("Pingsta — target recovered".into(), body));
+                notice = Some(("Pingy Fingers — target recovered".into(), body));
             } else if status.state == "slow" && prev_state != "slow" && settings.notify_slow {
                 let body = format!(
                     "{} is slow: {} (green under {} ms).",
@@ -234,7 +234,7 @@ fn record_transition(app: &AppHandle, snapshot: &Snapshot, status: &TargetStatus
                     format_ms(status.latest_ms),
                     settings.green_ms
                 );
-                notice = Some(("Pingsta — slow response".into(), body));
+                notice = Some(("Pingy Fingers — slow response".into(), body));
             } else if status.deviation == "spike"
                 && prev_deviation != "spike"
                 && settings.notify_spike
@@ -246,7 +246,7 @@ fn record_transition(app: &AppHandle, snapshot: &Snapshot, status: &TargetStatus
                     format_ms(status.latest_ms),
                     format_ms(status.median_ms)
                 );
-                notice = Some(("Pingsta — latency spike".into(), body));
+                notice = Some(("Pingy Fingers — latency spike".into(), body));
             }
         }
     }
@@ -275,7 +275,7 @@ fn record_transition(app: &AppHandle, snapshot: &Snapshot, status: &TargetStatus
             snapshot.summary.healthy,
             snapshot.summary.total.saturating_sub(snapshot.summary.disabled)
         );
-        send(app, "Pingsta — status changed", &body);
+        send(app, "Pingy Fingers — status changed", &body);
     }
 }
 

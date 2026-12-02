@@ -40,7 +40,7 @@ import {
 type Filter = "all" | "attention" | "down";
 type SortKey = "custom" | "name" | "last" | "median";
 
-const SORT_STORAGE_KEY = "pingsta:sort";
+const SORT_STORAGE_KEY = "pingy-fingers:sort";
 
 function readSort(): SortKey {
   const stored = localStorage.getItem(SORT_STORAGE_KEY);
@@ -403,7 +403,7 @@ async function checkUpdates(manual = false): Promise<void> {
     const found = await checkForUpdate(app.value.os);
     updateInfo.value = found;
     updateDismissed.value = false;
-    localStorage.setItem("pingsta:last-update-check", String(Date.now()));
+    localStorage.setItem("pingy-fingers:last-update-check", String(Date.now()));
     if (manual && !found) updateError.value = null;
   } catch (error) {
     if (manual) updateError.value = String(error).replace(/^Error:\s*/, "");
@@ -437,7 +437,7 @@ async function installFoundUpdate(): Promise<void> {
 
 function runUpdateSchedule(): void {
   if (!isTauri || !settings.value.autoUpdate) return;
-  const last = Number(localStorage.getItem("pingsta:last-update-check") ?? 0);
+  const last = Number(localStorage.getItem("pingy-fingers:last-update-check") ?? 0);
   const intervalMs = settings.value.updateIntervalHours * 3_600_000;
   if (Date.now() - last >= intervalMs) void checkUpdates(false);
 }
@@ -607,7 +607,7 @@ onUnmounted(() => {
           >
             <Icon name="download" :size="13" class="text-brand" />
             <p class="min-w-0 flex-1 truncate text-[10px] text-brand">
-              Pingsta <span class="font-medium">{{ updateInfo.version }}</span> is available
+              Pingy Fingers <span class="font-medium">{{ updateInfo.version }}</span> is available
             </p>
             <button
               type="button"
@@ -701,7 +701,7 @@ onUnmounted(() => {
               title="Open the repository on GitHub"
               @click="openRepo"
             >
-              <span class="truncate">github.com/krisstianseyer/pingsta</span>
+              <span class="truncate">github.com/krisstianseyer/pingy-fingers</span>
               <Icon name="external" :size="9" class="shrink-0" />
             </button>
           </footer>

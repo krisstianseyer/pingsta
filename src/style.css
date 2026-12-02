@@ -185,7 +185,7 @@
   }
 }
 
-@keyframes pingsta-pulse {
+@keyframes pingy-fingers-pulse {
   0% {
     transform: scale(0.85);
     opacity: 0.55;
@@ -206,10 +206,10 @@
   inset: 0;
   border-radius: 999px;
   background: currentColor;
-  animation: pingsta-pulse 2s ease-out infinite;
+  animation: pingy-fingers-pulse 2s ease-out infinite;
 }
 
-@keyframes pingsta-in {
+@keyframes pingy-fingers-in {
   from {
     opacity: 0;
     transform: translateY(4px);
@@ -221,10 +221,10 @@
 }
 
 .animate-in {
-  animation: pingsta-in 160ms ease-out both;
+  animation: pingy-fingers-in 160ms ease-out both;
 }
 
-@keyframes pingsta-slide {
+@keyframes pingy-fingers-slide {
   from {
     transform: translateX(16px);
     opacity: 0;
@@ -236,7 +236,7 @@
 }
 
 .animate-slide {
-  animation: pingsta-slide 160ms ease-out both;
+  animation: pingy-fingers-slide 160ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

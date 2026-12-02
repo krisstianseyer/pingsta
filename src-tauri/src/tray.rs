@@ -11,10 +11,10 @@ pub struct TrayMenu {
 }
 
 pub fn setup(app: &tauri::App) -> tauri::Result<()> {
-    let show = MenuItem::with_id(app, "show", "Show Pingsta", true, None::<&str>)?;
+    let show = MenuItem::with_id(app, "show", "Show Pingy Fingers", true, None::<&str>)?;
     let check = MenuItem::with_id(app, "check", "Check now", true, None::<&str>)?;
     let pause = MenuItem::with_id(app, "pause", "Pause monitoring", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit Pingsta", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit Pingy Fingers", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(app, &[&show, &check, &separator, &pause, &quit])?;
     app.manage(TrayMenu {
@@ -22,7 +22,7 @@ pub fn setup(app: &tauri::App) -> tauri::Result<()> {
     });
 
     let builder = TrayIconBuilder::with_id("main-tray")
-        .tooltip("Pingsta — starting")
+        .tooltip("Pingy Fingers — starting")
         .icon(tray_image("pending"))
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -165,23 +165,23 @@ pub fn update(app: &AppHandle, snapshot: &Snapshot) {
         let _ = tray.set_visible(true);
     }
     let tooltip = if snapshot.paused {
-        "Pingsta — monitoring paused".to_string()
+        "Pingy Fingers — monitoring paused".to_string()
     } else if snapshot.summary.down > 0 {
         format!(
-            "Pingsta — {} target{} need attention",
+            "Pingy Fingers — {} target{} need attention",
             snapshot.summary.down,
             if snapshot.summary.down == 1 { "" } else { "s" }
         )
     } else if snapshot.summary.slow > 0 {
         format!(
-            "Pingsta — {} slow target{}",
+            "Pingy Fingers — {} slow target{}",
             snapshot.summary.slow,
             if snapshot.summary.slow == 1 { "" } else { "s" }
         )
     } else if overall == "pending" {
-        "Pingsta — starting monitor".to_string()
+        "Pingy Fingers — starting monitor".to_string()
     } else {
-        "Pingsta — all systems normal".to_string()
+        "Pingy Fingers — all systems normal".to_string()
     };
     let _ = tray.set_tooltip(Some(tooltip));
     sync_pause_label(app, snapshot.paused);
